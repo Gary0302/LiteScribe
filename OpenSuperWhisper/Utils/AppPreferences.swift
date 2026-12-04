@@ -62,7 +62,9 @@ final class AppPreferences {
     @UserDefault(key: "qwen3Variant", defaultValue: "f32")
     var qwen3Variant: String
     
-    @UserDefault(key: "whisperLanguage", defaultValue: "en")
+    // LiteScribe: Chinese decodes mixed Chinese/English lectures best and keeps
+    // English-only audio word-for-word (measured with timestamp decoding).
+    @UserDefault(key: "whisperLanguage", defaultValue: "auto")
     var whisperLanguage: String
     
     // Transcription settings
@@ -114,7 +116,9 @@ final class AppPreferences {
     var mouseButtonHotkey: String
 
 
-    @UserDefault(key: "holdToRecord", defaultValue: true)
+    // LiteScribe: notes-first defaults — a click starts a long recording and a
+    // second click stops it (hold-to-record suits short dictation only).
+    @UserDefault(key: "holdToRecord", defaultValue: false)
     var holdToRecord: Bool
     
     @UserDefault(key: "addSpaceAfterSentence", defaultValue: true)
@@ -124,7 +128,7 @@ final class AppPreferences {
     @UserDefault(key: "autoCopyToClipboard", defaultValue: false)
     var autoCopyToClipboard: Bool
 
-    @UserDefault(key: "autoPasteTranscription", defaultValue: true)
+    @UserDefault(key: "autoPasteTranscription", defaultValue: false)
     var autoPasteTranscription: Bool
 
     @UserDefault(key: "escCancelWithoutConfirmation", defaultValue: false)
@@ -138,4 +142,26 @@ final class AppPreferences {
 
     @UserDefault(key: "autoDeleteRecordingsAfterDays", defaultValue: 30)
     var autoDeleteRecordingsAfterDays: Int
+
+    // MARK: LiteScribe notes
+
+    /// Save every finished transcription as a Markdown note.
+    @UserDefault(key: "saveNotesEnabled", defaultValue: true)
+    var saveNotesEnabled: Bool
+
+    /// "light" (default: white pages), "dark" or "system".
+    @UserDefault(key: "appearance", defaultValue: "light")
+    var appearance: String
+
+    /// Pop up the mini recorder whenever a recording starts.
+    @UserDefault(key: "showMiniRecorderWhileRecording", defaultValue: true)
+    var showMiniRecorderWhileRecording: Bool
+
+    /// Folder for Markdown notes; nil means ~/Documents/LiteScribe.
+    @OptionalUserDefault(key: "notesFolderPath")
+    var notesFolderPath: String?
+
+    /// How Chinese text is written: "traditional", "simplified" or "original".
+    @UserDefault(key: "chineseScript", defaultValue: ChineseScript.traditional.rawValue)
+    var chineseScript: String
 }

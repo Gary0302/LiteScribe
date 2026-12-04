@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSAccessibilityUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe uses accessibility access only for modifier-key shortcuts and auto-paste."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe 只會將輔助使用權限用於修飾鍵快捷鍵和自動貼上。"
+          }
+        }
+      }
+    },
+    "NSAppleEventsUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe uses accessibility access only for modifier-key shortcuts and auto-paste."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe 只會將輔助使用權限用於修飾鍵快捷鍵和自動貼上。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe records your voice or lecture with the microphone so it can be transcribed into notes on this Mac."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LiteScribe 會用麥克風錄下你的聲音或課堂內容，在這台 Mac 上轉錄成筆記。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

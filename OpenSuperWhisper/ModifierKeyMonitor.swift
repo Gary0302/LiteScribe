@@ -18,15 +18,15 @@ enum ModifierKey: String, CaseIterable, Identifiable, Codable {
     
     var displayName: String {
         switch self {
-        case .none: return "None"
-        case .leftCommand: return "Left ⌘ Command"
-        case .rightCommand: return "Right ⌘ Command"
-        case .leftOption: return "Left ⌥ Option"
-        case .rightOption: return "Right ⌥ Option"
-        case .leftShift: return "Left ⇧ Shift"
-        case .rightShift: return "Right ⇧ Shift"
-        case .leftControl: return "Left ⌃ Control"
-        case .rightControl: return "Right ⌃ Control"
+        case .none: return String(localized: "None")
+        case .leftCommand: return String(localized: "Left ⌘ Command")
+        case .rightCommand: return String(localized: "Right ⌘ Command")
+        case .leftOption: return String(localized: "Left ⌥ Option")
+        case .rightOption: return String(localized: "Right ⌥ Option")
+        case .leftShift: return String(localized: "Left ⇧ Shift")
+        case .rightShift: return String(localized: "Right ⇧ Shift")
+        case .leftControl: return String(localized: "Left ⌃ Control")
+        case .rightControl: return String(localized: "Right ⌃ Control")
         case .fn: return "Fn"
         }
     }

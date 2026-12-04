@@ -15,6 +15,23 @@ class FileDropHandler: ObservableObject {
         self.transcriptionQueue = TranscriptionQueue.shared
     }
     
+    /// Any file or folder: audio, .txt/.md transcripts and same-named pairs
+    /// are routed through LibraryImporter.
+    func handleFileDrop(of providers: [NSItemProvider]) async {
+        var urls: [URL] = []
+        for provider in providers where provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+            if let url = try? await withCheckedThrowingContinuation({ (continuation: CheckedContinuation<URL?, Error>) in
+                _ = provider.loadObject(ofClass: URL.self) { url, error in
+                    if let error { continuation.resume(throwing: error) } else { continuation.resume(returning: url) }
+                }
+            }) {
+                urls.append(url)
+            }
+        }
+        guard !urls.isEmpty else { return }
+        await LibraryImporter.importAndReport(urls)
+    }
+
     func handleDrop(of providers: [NSItemProvider]) async {
         for provider in providers {
             if provider.hasItemConformingToTypeIdentifier(UTType.audio.identifier) {
@@ -64,9 +81,9 @@ struct FileDropOverlay: ViewModifier {
                                 .font(.system(size: 48))
                                 .foregroundColor(.accentColor)
                                 .symbolEffect(.bounce, value: handler.isDragging)
-                            Text("Drop audio files to transcribe")
+                            Text("Drop to import")
                                 .font(.headline)
-                            Text("Multiple files will be queued")
+                            Text("Audio is transcribed. A .txt with the same name as its audio is kept as the transcript.")
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         }
@@ -74,9 +91,9 @@ struct FileDropOverlay: ViewModifier {
                     .ignoresSafeArea()
                 }
             }
-            .onDrop(of: [.audio], isTargeted: $handler.isDragging) { providers in
+            .onDrop(of: [.fileURL], isTargeted: $handler.isDragging) { providers in
                 Task {
-                    await handler.handleDrop(of: providers)
+                    await handler.handleFileDrop(of: providers)
                 }
                 return true
             }

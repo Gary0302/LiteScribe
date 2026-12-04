@@ -206,7 +206,22 @@ class WhisperEngine: TranscriptionEngine {
             : Self.speechOnlySamples(from: converted, segments: speechSegments)
         
         let nThreads = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 8))
-        
+
+        // Fresh decoding state per recording: isolates prompt_past between
+        // recordings (a hallucination on silence cannot poison the next one).
+        try prepareForRecording()
+
+        var settings = settings
+        if settings.selectedLanguage == "auto" {
+            let detected = detectLanguage(in: samples, context: context, nThreads: nThreads)
+            settings.selectedLanguage = Self.resolveAutoLanguage(detected)
+            if settings.selectedLanguage != "zh" && settings.initialPrompt == TranscriptionDefaults.chineseEnglishPrompt {
+                settings.initialPrompt = ""
+            }
+            try Task.checkCancellation()
+            if abortFlag.isSet { throw CancellationError() }
+        }
+
         let initialPromptTokenCount = settings.initialPrompt.isEmpty
             ? 0
             : context.tokenCount(text: settings.initialPrompt)
@@ -253,11 +268,7 @@ class WhisperEngine: TranscriptionEngine {
         cParams.abort_callback_user_data = Unmanaged.passUnretained(abortFlag).toOpaque()
         
         try Task.checkCancellation()
-        
-        // Fresh decoding state per recording: isolates prompt_past between
-        // recordings (a hallucination on silence cannot poison the next one).
-        try prepareForRecording()
-        
+
         guard context.full(samples: samples, params: &cParams) else {
             if abortFlag.isSet || Task.isCancelled {
                 throw CancellationError()
@@ -269,6 +280,10 @@ class WhisperEngine: TranscriptionEngine {
         
         var segmentTexts: [String] = []
         var decodedSegments: [DecodedSegment] = []
+        // Raw bytes of all segments: a multi-byte character (e.g. a full-width
+        // comma) can be split across segments, and decoding each segment on its
+        // own turns the halves into U+FFFD.
+        var allSegmentBytes: [UInt8] = []
         let nSegments = context.fullNSegments
         segmentTexts.reserveCapacity(nSegments)
         decodedSegments.reserveCapacity(nSegments)
@@ -279,6 +294,7 @@ class WhisperEngine: TranscriptionEngine {
             }
             
             guard let segmentText = context.fullGetSegmentText(iSegment: i) else { continue }
+            allSegmentBytes += context.fullGetSegmentBytes(iSegment: i)
             let segmentEnd = context.fullGetSegmentT1(iSegment: i)
             decodedSegments.append(
                 DecodedSegment(
@@ -298,10 +314,10 @@ class WhisperEngine: TranscriptionEngine {
             }
         }
         
-        let cleanedText = Self.assembleSegmentTexts(
-            segmentTexts,
-            showTimestamps: settings.showTimestamps
-        )
+        let assembled = settings.showTimestamps
+            ? Self.assembleSegmentTexts(segmentTexts, showTimestamps: true)
+            : String(decoding: allSegmentBytes, as: UTF8.self)
+        let cleanedText = assembled
             .replacingOccurrences(of: "[MUSIC]", with: "")
             .replacingOccurrences(of: "[BLANK_AUDIO]", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -321,6 +337,38 @@ class WhisperEngine: TranscriptionEngine {
     /// Their text already contains the token-level whitespace needed between
     /// adjacent segments, so adding a newline (or an inferred space) changes
     /// the dictated text. Timestamp mode remains line-oriented for readability.
+    /// Whisper's own auto mode picks one language from the first 30 seconds and
+    /// then *translates* everything else into it: a lecture that opens in
+    /// English would come out entirely in English. LiteScribe detects on up to
+    /// three 30-second windows of speech instead, and decodes Chinese or English
+    /// speech in Chinese mode, which keeps both languages as spoken (and English-
+    /// only audio word for word). Other languages are decoded as detected.
+    static func resolveAutoLanguage(_ detected: String?) -> String {
+        guard let detected, !detected.isEmpty else { return "zh" }
+        return ["zh", "en"].contains(detected) ? "zh" : detected
+    }
+
+    /// Most probable language over the start, middle and end of the speech.
+    private func detectLanguage(in samples: [Float], context: MyWhisperContext, nThreads: Int) -> String? {
+        let window = 30 * 16_000
+        guard !samples.isEmpty else { return nil }
+        var starts = [0]
+        if samples.count > 2 * window { starts.append(samples.count / 2 - window / 2) }
+        if samples.count > 3 * window { starts.append(samples.count - window) }
+
+        let languageCount = MyWhisperContext.langMaxId() + 1
+        var total = [Float](repeating: 0, count: languageCount)
+        for start in starts {
+            let slice = Array(samples[start..<min(samples.count, start + window)])
+            guard context.pcmToMel(samples: slice, nSamples: slice.count, nThreads: nThreads) else { continue }
+            var probabilities = [Float](repeating: 0, count: languageCount)
+            guard context.langAutoDetect(offsetMs: 0, nThreads: nThreads, langProbs: &probabilities) >= 0 else { continue }
+            for index in 0..<languageCount { total[index] += probabilities[index] }
+        }
+        guard let best = total.indices.max(by: { total[$0] < total[$1] }), total[best] > 0 else { return nil }
+        return MyWhisperContext.langStr(id: best)
+    }
+
     static func assembleSegmentTexts(_ segments: [String], showTimestamps: Bool) -> String {
         segments.joined(separator: showTimestamps ? "\n" : "")
     }
@@ -344,7 +392,11 @@ class WhisperEngine: TranscriptionEngine {
         params.noContext = false
         let rollingContextCapacity = max(1, modelTextContext / 2)
         params.nMaxTextCtx = Int32(clamping: rollingContextCapacity)
-        params.noTimestamps = !settings.showTimestamps
+        // LiteScribe: always decode with timestamp tokens. With no_timestamps,
+        // an early end-of-text makes whisper.cpp skip the rest of the 30-second
+        // window; on a 6-minute mixed Chinese/English test that dropped 12 of 16
+        // checked phrases (16/16 with timestamps). Display is unaffected.
+        params.noTimestamps = false
         params.suppressBlank = settings.suppressBlankAudio
         let isAutoDetect = settings.selectedLanguage == "auto"
         params.language = isAutoDetect ? nil : settings.selectedLanguage

@@ -123,6 +123,27 @@ final class PCMRecordingWriter {
     }
 }
 
+/// Recorded time of a capture: counts delivered frames and ignores (drops)
+/// everything that arrives while paused.
+struct CaptureClock {
+    let sampleRate: Double
+    private(set) var frames: Double = 0
+    var isPaused = false
+
+    init(sampleRate: Double) {
+        self.sampleRate = max(sampleRate, 1)
+    }
+
+    /// False while paused: the buffer must not be written.
+    mutating func accept(frames count: Int) -> Bool {
+        guard !isPaused else { return false }
+        frames += Double(count)
+        return true
+    }
+
+    var seconds: TimeInterval { frames / sampleRate }
+}
+
 final class PCMRecordingSession {
     private let engine = AVAudioEngine()
     private let queue = DispatchQueue(label: "com.opensuperwhisper.pcm", qos: .userInitiated)
@@ -130,13 +151,21 @@ final class PCMRecordingSession {
     private var failure: Error?
     private let onFailure: (Error) -> Void
 
+    // Pause state and live statistics, shared between the audio tap thread and
+    // the UI. Elapsed time counts captured frames, so paused time never counts.
+    private let statsLock = NSLock()
+    private var clock: CaptureClock
+    private var lastLevel: Float = 0
+
     init(url: URL, onFailure: @escaping (Error) -> Void = { _ in }) throws {
         self.onFailure = onFailure
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         writer = try PCMRecordingWriter(url: url, inputFormat: format)
+        clock = CaptureClock(sampleRate: format.sampleRate)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             guard let self else { return }
+            guard self.accept(buffer) else { return }
             guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) else {
                 self.queue.async { self.recordFailure(TranscriptionError.audioConversionFailed) }
                 return
@@ -163,6 +192,52 @@ final class PCMRecordingSession {
     }
 
     func start() throws { try engine.start() }
+
+    /// Counts the buffer and updates the level; false while paused (dropped).
+    private func accept(_ buffer: AVAudioPCMBuffer) -> Bool {
+        let level = Self.level(of: buffer)
+        statsLock.lock()
+        defer { statsLock.unlock() }
+        guard clock.accept(frames: Int(buffer.frameLength)) else { return false }
+        lastLevel = level
+        return true
+    }
+
+    /// Pauses without touching the audio engine: buffers keep arriving and
+    /// are dropped (not written, not counted). Restarting a paused
+    /// AVAudioEngine input could hang inside CoreAudio (seen on macOS 15.1),
+    /// which would block saving the recording; dropping buffers cannot.
+    func pause() {
+        statsLock.lock()
+        clock.isPaused = true
+        lastLevel = 0
+        statsLock.unlock()
+    }
+
+    func resume() throws {
+        statsLock.lock()
+        clock.isPaused = false
+        statsLock.unlock()
+    }
+
+    /// Recorded (not wall-clock) time and the latest input level 0…1.
+    var stats: (seconds: TimeInterval, level: Float) {
+        statsLock.lock()
+        defer { statsLock.unlock() }
+        return (clock.seconds, lastLevel)
+    }
+
+    /// RMS of the first channel mapped from -55…-5 dBFS to 0…1.
+    static func level(of buffer: AVAudioPCMBuffer) -> Float {
+        guard let channels = buffer.floatChannelData, buffer.frameLength > 0 else { return 0 }
+        let count = Int(buffer.frameLength)
+        let samples = channels[0]
+        var sum: Float = 0
+        for index in 0..<count { sum += samples[index] * samples[index] }
+        let rms = (sum / Float(count)).squareRoot()
+        let decibels = 20 * log10(max(rms, 1e-7))
+        return min(1, max(0, (decibels + 55) / 50))
+    }
 
     func cancel() {
         engine.stop()

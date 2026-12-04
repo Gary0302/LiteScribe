@@ -28,7 +28,7 @@ class WhisperDownloadDelegate: NSObject, URLSessionTaskDelegate, URLSessionDownl
         return NSError(
             domain: "WhisperModelManager",
             code: httpResponse.statusCode,
-            userInfo: [NSLocalizedDescriptionKey: "Model server returned HTTP \(httpResponse.statusCode). Please try again later."]
+            userInfo: [NSLocalizedDescriptionKey: String(localized: "Model server returned HTTP \(httpResponse.statusCode). Please try again later.")]
         )
     }
     
@@ -191,7 +191,7 @@ class WhisperModelManager {
                 }
                 
                 guard let location = location else {
-                    let error = NSError(domain: "WhisperModelManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "No download URL received"])
+                    let error = NSError(domain: "WhisperModelManager", code: -1, userInfo: [NSLocalizedDescriptionKey: String(localized: "No download URL received")])
                     continuation.resume(throwing: error)
                     return
                 }

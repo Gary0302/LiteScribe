@@ -26,18 +26,35 @@ struct OpenSuperWhisperApp: App {
                 } else if !appState.hasCompletedOnboarding {
                     OnboardingView()
                 } else {
-                    ContentView()
+                    LibraryView()
                 }
             }
-            .frame(width: 450)
-            .frame(minHeight: 400, maxHeight: 900)
             .environmentObject(appState)
         }
-        .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 450, height: 650)
+        .defaultSize(width: 1080, height: 720)
+        .windowToolbarStyle(.unified)
         .windowResizability(.contentMinSize)
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            CommandGroup(replacing: .newItem) {
+                Button("New Recording") {
+                    let model = ContentViewModel.shared
+                    model.hasActiveSession ? model.startDecoding() : model.startRecording()
+                }
+                .keyboardShortcut("n", modifiers: .command)
+                Button("Pause or Resume Recording") { ContentViewModel.shared.togglePause() }
+                    .keyboardShortcut("p", modifiers: [.command, .shift])
+                Button("Show Mini Recorder") { MiniRecorder.shared.toggle() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
+                Button("Search Notes") {
+                    (NSApplication.shared.delegate as? AppDelegate)?.showMainWindow()
+                    NotificationCenter.default.post(name: .focusNoteSearch, object: nil)
+                }
+                .keyboardShortcut("k", modifiers: .command)
+                Divider()
+                Button("Import Audio or Transcripts…") { LibraryImporter.presentOpenPanel() }
+                    .keyboardShortcut("o", modifiers: .command)
+            }
+            TextEditingCommands()
             CommandGroup(replacing: .appSettings) {
                 Button("Settings...") {
                     if let delegate = NSApplication.shared.delegate as? AppDelegate {
@@ -100,6 +117,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard terminationTask == nil else { return .terminateLater }
         terminationTask = Task { @MainActor in
+            // Notes deleted in the last few seconds (Undo window) are deleted now.
+            await DeletionCenter.shared.commitAll()
             await TranscriptionService.shared.shutdown()
             await TranscriptionQueue.shared.stopProcessingQueue()
             sender.reply(toApplicationShouldTerminate: true)
@@ -107,9 +126,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         return .terminateLater
     }
 
+    /// Clicking the Dock icon brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { showMainWindow() }
+        return true
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !OpenSuperWhisperApp.isRunningTests else { return }
 
+        AppAppearance.apply()
         setupStatusBarItem()
 
         // The WindowGroup window usually does not exist yet at this point:
@@ -145,9 +171,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         OpenSuperWhisperApp.startTranscriptionQueue()
         observeMicrophoneChanges()
         
-        IndicatorWindowManager.shared.warmUp()
         
         startRecordingRetentionSchedule()
+
+        #if DEBUG
+        // Test hook: import a file or folder at launch (screenshots, manual QA).
+        if let path = ProcessInfo.processInfo.environment["LITESCRIBE_DEBUG_IMPORT"] {
+            Task { @MainActor in _ = await LibraryImporter.importURLs([URL(fileURLWithPath: path)]) }
+        }
+        #endif
 
         Task { @MainActor in
             await RecordingStore.shared.backfillMissingDurations()
@@ -232,7 +264,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
                 iconImage.isTemplate = true
                 button.image = iconImage
             } else {
-                button.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "OpenSuperWhisper")
+                button.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: "LiteScribe")
             }
             
             button.action = #selector(statusBarButtonClicked(_:))
@@ -246,9 +278,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         let menu = NSMenu()
         menu.delegate = self
         
-        menu.addItem(NSMenuItem(title: "OpenSuperWhisper", action: #selector(openApp), keyEquivalent: "o"))
+        menu.addItem(NSMenuItem(title: String(localized: "Open LiteScribe"), action: #selector(openApp), keyEquivalent: "o"))
+        // Titles are refreshed in menuNeedsUpdate.
+        let recordItem = NSMenuItem(
+            title: String(localized: "New Recording"),
+            action: #selector(toggleRecordingFromMenu), keyEquivalent: "r")
+        recordItem.target = self
+        menu.addItem(recordItem)
+        let miniItem = NSMenuItem(
+            title: String(localized: "Show Mini Recorder"),
+            action: #selector(toggleMiniRecorder), keyEquivalent: "m")
+        miniItem.target = self
+        menu.addItem(miniItem)
+        menu.addItem(NSMenuItem.separator())
+        let notesItem = NSMenuItem(title: String(localized: "Open Notes Folder"), action: #selector(openNotesFolder), keyEquivalent: "n")
+        notesItem.target = self
+        menu.addItem(notesItem)
+        let importItem = NSMenuItem(title: String(localized: "Import Audio or Transcripts…"), action: #selector(importFiles), keyEquivalent: "i")
+        importItem.target = self
+        menu.addItem(importItem)
 
-        let transcriptionLanguageItem = NSMenuItem(title: "Language", action: nil, keyEquivalent: "")
+        let transcriptionLanguageItem = NSMenuItem(title: String(localized: "Transcription Language"), action: nil, keyEquivalent: "")
         languageSubmenu = NSMenu()
         
         if let languageSubmenu {
@@ -258,7 +308,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         transcriptionLanguageItem.submenu = languageSubmenu
         menu.addItem(transcriptionLanguageItem)
 
-        let copyItem = NSMenuItem(title: "Copy", action: #selector(copyLastTranscription(_:)), keyEquivalent: "")
+        let copyItem = NSMenuItem(title: String(localized: "Copy"), action: #selector(copyLastTranscription(_:)), keyEquivalent: "")
         copyItem.target = self
         copyItem.isHidden = true
         copyTranscriptionItem = copyItem
@@ -274,14 +324,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         
         menu.addItem(NSMenuItem.separator())
         
-        let microphoneMenu = NSMenuItem(title: "Microphone", action: nil, keyEquivalent: "")
+        let microphoneMenu = NSMenuItem(title: String(localized: "Microphone"), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         
         let microphones = microphoneService.availableMicrophones
         let currentMic = microphoneService.currentMicrophone
         
         if microphones.isEmpty {
-            let noDeviceItem = NSMenuItem(title: "No microphones available", action: nil, keyEquivalent: "")
+            let noDeviceItem = NSMenuItem(title: String(localized: "No microphones available"), action: nil, keyEquivalent: "")
             noDeviceItem.isEnabled = false
             submenu.addItem(noDeviceItem)
         } else {
@@ -327,14 +377,39 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         
         microphoneMenu.submenu = submenu
         menu.addItem(microphoneMenu)
+
+        let interfaceLanguageItem = NSMenuItem(title: String(localized: "Interface Language"), action: nil, keyEquivalent: "")
+        let interfaceLanguageMenu = NSMenu()
+        for language in InterfaceLanguage.allCases {
+            let item = NSMenuItem(title: language.displayName, action: #selector(selectInterfaceLanguage(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = language.rawValue
+            item.state = language == InterfaceLanguage.current ? .on : .off
+            interfaceLanguageMenu.addItem(item)
+        }
+        interfaceLanguageItem.submenu = interfaceLanguageMenu
+        menu.addItem(interfaceLanguageItem)
         
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: String(localized: "Quit"), action: #selector(quitApp), keyEquivalent: "q"))
         
         statusItem?.menu = menu
     }
     
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if menu === statusItem?.menu {
+            MainActor.assumeIsolated {
+                for item in menu.items {
+                    if item.action == #selector(toggleRecordingFromMenu) {
+                        item.title = ContentViewModel.shared.hasActiveSession
+                            ? String(localized: "Stop and Save Recording") : String(localized: "New Recording")
+                    } else if item.action == #selector(toggleMiniRecorder) {
+                        item.title = MiniRecorder.shared.isVisible
+                            ? String(localized: "Hide Mini Recorder") : String(localized: "Show Mini Recorder")
+                    }
+                }
+            }
+        }
         guard menu === statusItem?.menu, let item = copyTranscriptionItem else { return }
         item.isHidden = true
         item.representedObject = nil
@@ -344,7 +419,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             let beginning = words.prefix(6).joined(separator: " ")
             let preview = String(beginning.prefix(32))
                 + (words.count > 6 || beginning.count > 32 ? "…" : "")
-            let title = NSMutableAttributedString(string: "Copy")
+            let title = NSMutableAttributedString(string: String(localized: "Copy"))
             title.append(NSAttributedString(string: "\n\(preview)", attributes: [
                 .foregroundColor: NSColor.secondaryLabelColor,
                 .font: NSFont.menuFont(ofSize: NSFont.smallSystemFontSize)
@@ -353,7 +428,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
             item.representedObject = transcription
             item.isHidden = false
         } catch {
-            AppErrorCenter.shared.report("Last transcription could not be loaded", error: error)
+            AppErrorCenter.shared.report(String(localized: "Last transcription could not be loaded"), error: error)
         }
     }
 
@@ -375,6 +450,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     @objc private func openApp() {
         showMainWindow()
     }
+
+    @MainActor @objc private func toggleRecordingFromMenu() {
+        let model = ContentViewModel.shared
+        model.hasActiveSession ? model.startDecoding() : model.startRecording()
+    }
+
+    @MainActor @objc private func toggleMiniRecorder() {
+        MiniRecorder.shared.toggle()
+    }
+
+    @MainActor @objc private func openNotesFolder() {
+        NoteExporter.openFolder()
+    }
+
+    @MainActor @objc private func importFiles() {
+        NSApplication.shared.setActivationPolicy(.regular)
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        LibraryImporter.presentOpenPanel()
+    }
     
     @objc private func quitApp() {
         NSApplication.shared.terminate(nil)
@@ -395,6 +489,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         }
     }
     
+    @MainActor @objc private func selectInterfaceLanguage(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let language = InterfaceLanguage(rawValue: raw) else { return }
+        InterfaceLanguage.choose(language)
+        for item in sender.menu?.items ?? [] {
+            item.state = (item.representedObject as? String) == InterfaceLanguage.current.rawValue ? .on : .off
+        }
+    }
+
     @objc private func languagePreferenceChanged() {
         updateLanguageMenuSelection()
     }
@@ -427,7 +530,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     /// app creates: the status item's NSStatusBarWindow, the borderless
     /// indicator NSPanel and SwiftUI sheet host windows.
     static func isMainAppWindow(_ window: NSWindow) -> Bool {
-        !(window is NSPanel) && !window.isSheet && window.styleMask.contains(.titled)
+        !(window is NSPanel) && !(window is NoteEditorWindow) && !window.isSheet && window.styleMask.contains(.titled)
     }
 
     private static func resolveMainWindow() -> NSWindow? {
@@ -447,9 +550,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
 
     private func adoptMainWindow(_ window: NSWindow) {
         mainWindow = window
-        window.delegate = self
-        window.minSize = NSSize(width: 450, height: 400)
-        window.maxSize = NSSize(width: 450, height: 900)
+        window.minSize = NSSize(width: 760, height: 480)
+        window.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
 
         if hideMainWindowAtLaunch {
             hideMainWindowAtLaunch = false
@@ -459,13 +561,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     }
 
     @objc private func anyWindowWillClose(_ notification: Notification) {
-        guard let closing = notification.object as? NSWindow, Self.isMainAppWindow(closing) else { return }
+        guard let closing = notification.object as? NSWindow,
+              Self.isMainAppWindow(closing) || closing is NoteEditorWindow else { return }
         // Deferred so the check runs after the window has actually closed.
+        // Open editor windows keep the app a regular app (menu bar, ⌘ shortcuts).
         DispatchQueue.main.async {
             let anyMainWindowVisible = NSApplication.shared.windows.contains {
-                $0 !== closing && Self.isMainAppWindow($0) && $0.isVisible
+                $0 !== closing && (Self.isMainAppWindow($0) || $0 is NoteEditorWindow) && $0.isVisible
             }
-            if !anyMainWindowVisible {
+            // LiteScribe stays in the Dock (ordinary users look for it there)
+            // unless "Start hidden in menu bar" was chosen.
+            if !anyMainWindowVisible && AppPreferences.shared.startHiddenInMenuBar {
                 NSApplication.shared.setActivationPolicy(.accessory)
             }
         }
@@ -491,8 +597,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     }
 }
 
-extension AppDelegate: NSWindowDelegate {
-    func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
-        return NSSize(width: 450, height: frameSize.height)
-    }
-}
+// The main window keeps SwiftUI's own window delegate: upstream replaced it
+// with one that clamped the width to 450 pt, which blocked resizing and full
+// screen layouts.

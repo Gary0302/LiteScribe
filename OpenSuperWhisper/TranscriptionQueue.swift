@@ -79,7 +79,7 @@ class TranscriptionQueue: ObservableObject {
                 try await processQueue()
             } catch is CancellationError {
             } catch {
-                AppErrorCenter.shared.report("Transcription queue stopped", error: error)
+                AppErrorCenter.shared.report(String(localized: "Transcription queue stopped"), error: error)
             }
             isProcessing = false
             processingTask = nil
@@ -134,17 +134,24 @@ class TranscriptionQueue: ObservableObject {
 
             startProcessingQueue()
         } catch {
-            AppErrorCenter.shared.report("File could not be queued", error: error)
+            AppErrorCenter.shared.report(String(localized: "File could not be queued"), error: error)
         }
     }
 
     func requeueRecording(_ recording: Recording) async {
         do { try await requeue(recording) }
-        catch { AppErrorCenter.shared.report("Recording could not be queued", error: error) }
+        catch { AppErrorCenter.shared.report(String(localized: "Recording could not be queued"), error: error) }
     }
 
     private func requeue(_ recording: Recording) async throws {
+        if recording.isTextImport {
+            AppErrorCenter.shared.report(String(localized: "Nothing to transcribe"),
+                message: String(localized: "This note was imported from a text file and has no audio."))
+            return
+        }
         let sourceURL: URL? = await Task.detached(priority: .userInitiated) {
+            // The original first (keeps sourceFileURL, used for the note's
+            // name and duplicate detection), then the app's own copy.
             if let existingSource = recording.sourceFileURL,
                !existingSource.isEmpty,
                FileManager.default.fileExists(atPath: existingSource) {
@@ -156,12 +163,8 @@ class TranscriptionQueue: ObservableObject {
         }.value
         
         guard let sourceURL = sourceURL else {
-            try await recordingStore.updateRecordingProgressOnlySync(
-                recording.id,
-                transcription: "Cannot regenerate: audio file not found",
-                progress: 0.0,
-                status: .failed
-            )
+            // Keep the existing text; just tell the user.
+            AppErrorCenter.shared.report(String(localized: "Cannot transcribe again"), message: String(localized: "The audio file for this recording was not found."))
             return
         }
 
@@ -197,14 +200,27 @@ class TranscriptionQueue: ObservableObject {
             return
         }
 
+        let isRegeneration = !recording.transcription.isEmpty &&
+            recording.transcription != "In queue..." &&
+            recording.transcription != "Starting transcription..."
+
+        /// A re-transcription that fails puts the previous text back (it may be
+        /// hand-corrected or imported) and reports the error instead.
+        func fail(_ message: String) async throws {
+            if isRegeneration {
+                try await recordingStore.updateRecordingProgressOnlySync(
+                    recording.id, transcription: recording.transcription,
+                    progress: 1.0, status: .completed, isRegeneration: false)
+                AppErrorCenter.shared.report(String(localized: "Transcription failed"), message: String(localized: "\(message)\nThe previous transcript was kept."))
+            } else {
+                try await recordingStore.updateRecordingProgressOnlySync(
+                    recording.id, transcription: message, progress: 0.0, status: .failed, isRegeneration: false)
+            }
+        }
+
         guard let sourceURLString = recording.sourceFileURL,
               !sourceURLString.isEmpty else {
-            try await recordingStore.updateRecordingProgressOnlySync(
-                recording.id,
-                transcription: "Source file not found",
-                progress: 0.0,
-                status: .failed
-            )
+            try await fail(String(localized: "Source file not found"))
             return
         }
 
@@ -215,18 +231,9 @@ class TranscriptionQueue: ObservableObject {
         }.value
         
         guard sourceExists else {
-            try await recordingStore.updateRecordingProgressOnlySync(
-                recording.id,
-                transcription: "Source file not found",
-                progress: 0.0,
-                status: .failed
-            )
+            try await fail(String(localized: "Source file not found"))
             return
         }
-
-        let isRegeneration = !recording.transcription.isEmpty && 
-            recording.transcription != "In queue..." && 
-            recording.transcription != "Starting transcription..."
 
         if isRegeneration {
             try await recordingStore.updateRecordingStatusOnly(
@@ -261,6 +268,12 @@ class TranscriptionQueue: ObservableObject {
                     return
                 }
 
+                // Transcribing again found no speech: keep what we had.
+                if isRegeneration && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    try await fail(String(localized: "No speech was detected in the audio."))
+                    return
+                }
+
                 if Self.shouldDiscardEmptyDictation(text: text, sourceURL: sourceURL) {
                     await Task.detached(priority: .utility) {
                         try? FileManager.default.removeItem(at: sourceURL)
@@ -276,7 +289,8 @@ class TranscriptionQueue: ObservableObject {
                         withIntermediateDirectories: true
                     )
 
-                    if sourceURL.path != finalURL.path {
+                    // Transcribing again: the app already has its own copy.
+                    if sourceURL.path != finalURL.path && !FileManager.default.fileExists(atPath: finalURL.path) {
                         // Our own temp recordings are moved (no disk duplication);
                         // user-provided files must stay in place, so they are copied.
                         if sourceURL.path.hasPrefix(AudioRecorder.temporaryRecordingsDirectory.path) {
@@ -297,13 +311,7 @@ class TranscriptionQueue: ObservableObject {
 
             } catch {
                 if !isRecordingCancelled(recording.id) && !Task.isCancelled {
-                    try await recordingStore.updateRecordingProgressOnlySync(
-                        recording.id,
-                        transcription: "Failed to transcribe: \(error.localizedDescription)",
-                        progress: 0.0,
-                        status: .failed,
-                        isRegeneration: false
-                    )
+                    try await fail(String(localized: "Failed to transcribe: \(error.localizedDescription)"))
                 }
             }
         }

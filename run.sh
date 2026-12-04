@@ -36,6 +36,7 @@ codesign --force --sign - ./build/libomp.dylib
 # Build the app
 echo "Building OpenSuperWhisper..."
 BUILD_OUTPUT=$(xcodebuild -scheme OpenSuperWhisper -configuration Debug -jobs 8 -derivedDataPath build -quiet -destination 'platform=macOS,arch=arm64' -skipPackagePluginValidation -skipMacroValidation -UseModernBuildSystem=YES -clonedSourcePackagesDirPath SourcePackages -skipUnavailableActions CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO OTHER_CODE_SIGN_FLAGS="--entitlements OpenSuperWhisper/OpenSuperWhisper.entitlements" build 2>&1)
+XCODEBUILD_STATUS=$?
 
 # sudo gem install xcpretty
 if command -v xcpretty &> /dev/null
@@ -46,16 +47,18 @@ else
 fi
 
 # Check if build output contains BUILD FAILED or if the command failed
-if [[ $? -eq 0 ]] && [[ ! "$BUILD_OUTPUT" =~ "BUILD FAILED" ]]; then
+# (The old check tested the exit status of the echo/xcpretty pipe, so a failed
+# xcodebuild could still print "Building successful!".)
+if [[ $XCODEBUILD_STATUS -eq 0 ]] && [[ ! "$BUILD_OUTPUT" =~ "BUILD FAILED" ]]; then
     echo "Building successful!"
     if $JUST_BUILD; then
         exit 0
     fi
     echo "Starting the app..."
     # Remove quarantine attribute if exists
-    xattr -d com.apple.quarantine ./Build/Build/Products/Debug/OpenSuperWhisper.app 2>/dev/null || true
+    xattr -d com.apple.quarantine ./build/Build/Products/Debug/LiteScribe.app 2>/dev/null || true
     # Run the app and show logs
-    ./Build/Build/Products/Debug/OpenSuperWhisper.app/Contents/MacOS/OpenSuperWhisper
+    ./build/Build/Products/Debug/LiteScribe.app/Contents/MacOS/LiteScribe
 else
     echo "Build failed!"
     exit 1

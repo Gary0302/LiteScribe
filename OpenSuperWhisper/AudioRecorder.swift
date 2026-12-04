@@ -11,7 +11,10 @@ class AudioRecorder: NSObject, ObservableObject {
     @Published var currentlyPlayingURL: URL?
     @Published var canRecord = false
     @Published var isConnecting = false
-    
+    @Published private(set) var isPaused = false
+    /// Set when a paused recording cannot be resumed (the message of the error).
+    @Published private(set) var resumeFailure: String?
+
     static let minimumRecordingDuration: TimeInterval = 1.0
     static let temporaryFileMaxAge: TimeInterval = 24 * 60 * 60
     /// Extra audio captured after a stop request, so the tail of the last word
@@ -22,7 +25,16 @@ class AudioRecorder: NSObject, ObservableObject {
     // so a stop arriving right after a start can never overtake it.
     private let workQueue = DispatchQueue(label: "com.opensuperwhisper.audiorecorder")
     
-    private var recordingSession: PCMRecordingSession?
+    private var recordingSession: PCMRecordingSession? {
+        didSet {
+            liveLock.lock()
+            liveSession = recordingSession
+            liveLock.unlock()
+        }
+    }
+    /// Read from the main thread for the timer and level meter.
+    private let liveLock = NSLock()
+    private var liveSession: PCMRecordingSession?
     private var audioPlayer: AVAudioPlayer?
     private var notificationSound: NSSound?
     private let temporaryDirectory: URL
@@ -150,12 +162,12 @@ class AudioRecorder: NSObject, ObservableObject {
         workQueue.async {
             guard self.recordingSession == nil else { return }
             guard let activeMic = MicrophoneService.shared.getActiveMicrophone() else {
-                self.failStart(sessionID: sessionID, message: "No audio input is available.")
+                self.failStart(sessionID: sessionID, message: String(localized: "No audio input is available."))
                 return
             }
             
             guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
-                self.failStart(sessionID: sessionID, message: "Microphone access is not granted. Enable it in System Settings.")
+                self.failStart(sessionID: sessionID, message: String(localized: "Microphone access is not granted. Enable it in System Settings."))
                 return
             }
             if playSound {
@@ -263,6 +275,37 @@ class AudioRecorder: NSObject, ObservableObject {
         }
     }
     
+    /// Elapsed recorded time (pauses excluded) and the input level 0…1.
+    func liveStats() -> (seconds: TimeInterval, level: Float) {
+        liveLock.lock()
+        let session = liveSession
+        liveLock.unlock()
+        return session?.stats ?? (0, 0)
+    }
+
+    func pauseRecording() {
+        workQueue.async {
+            guard let session = self.recordingSession else { return }
+            session.pause()
+            DispatchQueue.main.async { self.isPaused = true }
+        }
+    }
+
+    func resumeRecording() {
+        workQueue.async {
+            guard let session = self.recordingSession else { return }
+            do {
+                try session.resume()
+                DispatchQueue.main.async { self.isPaused = false }
+            } catch {
+                DispatchQueue.main.async {
+                    self.isPaused = false
+                    self.resumeFailure = error.localizedDescription
+                }
+            }
+        }
+    }
+
     func cancelRecording() {
         workQueue.sync {
             _ = performStop(discard: true)
@@ -304,7 +347,7 @@ class AudioRecorder: NSObject, ObservableObject {
             if let failure = error as? RecordingCaptureError {
                 await RecordingStore.shared.preserveFailedDictation(failure.audio, error: failure.underlying)
             } else {
-                AppErrorCenter.shared.report("Recording failed", error: error)
+                AppErrorCenter.shared.report(String(localized: "Recording failed"), error: error)
             }
         }
     }
@@ -372,10 +415,26 @@ class AudioRecorder: NSObject, ObservableObject {
         currentlyPlayingURL = nil
     }
     
+    /// Held while capturing so idle sleep can't cut a long lecture short
+    /// (the display may still sleep). Touched on the main queue only.
+    private var sleepActivity: NSObjectProtocol?
+
     private func updateRecordingState(isRecording: Bool, isConnecting: Bool) {
         DispatchQueue.main.async {
             self.isRecording = isRecording
             self.isConnecting = isConnecting
+            if !isRecording && !isConnecting { self.isPaused = false }
+            if isRecording || isConnecting {
+                if self.sleepActivity == nil {
+                    self.sleepActivity = ProcessInfo.processInfo.beginActivity(
+                        options: [.userInitiated, .idleSystemSleepDisabled],
+                        reason: "Recording audio for transcription"
+                    )
+                }
+            } else if let activity = self.sleepActivity {
+                ProcessInfo.processInfo.endActivity(activity)
+                self.sleepActivity = nil
+            }
         }
     }
     

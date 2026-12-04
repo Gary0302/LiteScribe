@@ -66,7 +66,7 @@ class IndicatorViewModel: ObservableObject {
             .sink { [weak self] failure in
                 guard let self, self.recordingSessionID == failure.sessionID else { return }
                 self.resetAfterRecordingFailure()
-                AppErrorCenter.shared.report("Recording failed", message: failure.message)
+                AppErrorCenter.shared.report(String(localized: "Recording failed"), message: failure.message)
             }
             .store(in: &cancellables)
 
@@ -128,15 +128,17 @@ class IndicatorViewModel: ObservableObject {
     }
 
     func startRecording() {
-        if isTranscriptionBusy {
-            showBusyMessage()
-            return
-        }
-
+        // A missing microphone is the more useful message (and does not depend
+        // on whether a model happens to be loading).
         // getActiveMicrophone() only reads the cached currentMicrophone, so
         // this guard costs no CoreAudio HAL round-trip on the main thread.
         guard MicrophoneService.shared.getActiveMicrophone() != nil else {
             showAutoDismissingMessage(.noMicrophone)
+            return
+        }
+
+        if isTranscriptionBusy {
+            showBusyMessage()
             return
         }
         
@@ -283,7 +285,7 @@ class IndicatorViewModel: ObservableObject {
             } catch is CancellationError {
                 if let savedRecording {
                     do { try await Task { try await recordingStore.deleteRecordingSync(savedRecording, cancelTranscription: false) }.value }
-                    catch { AppErrorCenter.shared.report("Cancelled recording could not be removed", error: error) }
+                    catch { AppErrorCenter.shared.report(String(localized: "Cancelled recording could not be removed"), error: error) }
                 } else {
                     try? FileManager.default.removeItem(at: tempURL)
                 }
@@ -292,7 +294,7 @@ class IndicatorViewModel: ObservableObject {
                 if Task.isCancelled || self.decodingSessionID != sessionID {
                     if let savedRecording {
                         do { try await Task { try await recordingStore.deleteRecordingSync(savedRecording, cancelTranscription: false) }.value }
-                        catch { AppErrorCenter.shared.report("Cancelled recording could not be removed", error: error) }
+                        catch { AppErrorCenter.shared.report(String(localized: "Cancelled recording could not be removed"), error: error) }
                     } else {
                         try? FileManager.default.removeItem(at: tempURL)
                     }

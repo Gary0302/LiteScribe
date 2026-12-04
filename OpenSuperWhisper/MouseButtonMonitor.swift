@@ -13,11 +13,11 @@ enum MouseButton: String, CaseIterable, Identifiable, Codable {
 
     var displayName: String {
         switch self {
-        case .none: return "None"
-        case .middle: return "Button 3 (Middle)"
-        case .button4: return "Button 4 (Back)"
-        case .button5: return "Button 5 (Forward)"
-        case .button6: return "Button 6"
+        case .none: return String(localized: "None")
+        case .middle: return String(localized: "Button 3 (Middle)")
+        case .button4: return String(localized: "Button 4 (Back)")
+        case .button5: return String(localized: "Button 5 (Forward)")
+        case .button6: return String(localized: "Button 6")
         }
     }
 

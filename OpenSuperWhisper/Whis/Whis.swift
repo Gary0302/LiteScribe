@@ -784,6 +784,19 @@ public class MyWhisperContext {
         return String(cString: cStr)
     }
     
+    /// The segment's text as raw UTF-8 bytes (may end mid-character).
+    public func fullGetSegmentBytes(iSegment: Int) -> [UInt8] {
+        guard let ctx = ctx else { return [] }
+        let cStr: UnsafePointer<CChar>?
+        if let state = state {
+            cStr = whisper_full_get_segment_text_from_state(state, Int32(iSegment))
+        } else {
+            cStr = whisper_full_get_segment_text(ctx, Int32(iSegment))
+        }
+        guard let cStr else { return [] }
+        return Array(UnsafeBufferPointer(start: UnsafeRawPointer(cStr).assumingMemoryBound(to: UInt8.self), count: strlen(cStr)))
+    }
+
     public func fullNTokens(iSegment: Int) -> Int {
         guard let ctx = ctx else { return 0 }
         if let state = state {

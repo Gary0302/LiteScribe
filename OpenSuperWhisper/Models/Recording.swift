@@ -18,11 +18,28 @@ struct Recording: Identifiable, Codable, FetchableRecord, PersistableRecord, Equ
     var status: RecordingStatus
     var progress: Float
     var sourceFileURL: String?
-    
+
+    // LiteScribe additions (migration "v3_litescribe_notes").
+    /// The user's own notes about this recording; kept when transcribing again.
+    var annotation: String = ""
+    /// Translation of the transcript and its target language (BCP-47).
+    var translation: String = ""
+    var translationLanguage: String = ""
+    /// The transcript was corrected by hand; transcribing again asks first.
+    var isEdited: Bool = false
+    /// File name of the Markdown note once written, so it stays stable even if
+    /// the imported source file moves.
+    var noteFileName: String?
+    /// Title typed by the user (migration "v4_litescribe_title"); empty means
+    /// an automatic title (see `displayTitle`).
+    var title: String = ""
+
     var isRegeneration: Bool = false
     
     enum CodingKeys: String, CodingKey {
         case id, timestamp, fileName, transcription, duration, status, progress, sourceFileURL
+        case annotation, translation, translationLanguage, isEdited, noteFileName
+        case title
     }
 
     static func == (lhs: Recording, rhs: Recording) -> Bool {
@@ -30,7 +47,19 @@ struct Recording: Identifiable, Codable, FetchableRecord, PersistableRecord, Equ
                lhs.status == rhs.status &&
                lhs.progress == rhs.progress &&
                lhs.transcription == rhs.transcription &&
-               lhs.isRegeneration == rhs.isRegeneration
+               lhs.isRegeneration == rhs.isRegeneration &&
+               lhs.annotation == rhs.annotation &&
+               lhs.translation == rhs.translation &&
+               lhs.isEdited == rhs.isEdited &&
+               lhs.title == rhs.title
+    }
+
+    static let textExtensions: Set<String> = ["txt", "text", "md", "markdown"]
+
+    /// Imported from a text file: there is no audio to play or transcribe.
+    var isTextImport: Bool {
+        guard let sourceFileURL, !sourceFileURL.isEmpty else { return false }
+        return Self.textExtensions.contains(URL(fileURLWithPath: sourceFileURL).pathExtension.lowercased())
     }
 
     static var recordingsDirectory: URL {
@@ -69,6 +98,12 @@ struct Recording: Identifiable, Codable, FetchableRecord, PersistableRecord, Equ
         static let status = Column(CodingKeys.status)
         static let progress = Column(CodingKeys.progress)
         static let sourceFileURL = Column(CodingKeys.sourceFileURL)
+        static let annotation = Column(CodingKeys.annotation)
+        static let translation = Column(CodingKeys.translation)
+        static let translationLanguage = Column(CodingKeys.translationLanguage)
+        static let isEdited = Column(CodingKeys.isEdited)
+        static let noteFileName = Column(CodingKeys.noteFileName)
+        static let title = Column(CodingKeys.title)
     }
 }
 
@@ -79,13 +114,17 @@ class RecordingStore: ObservableObject {
     @Published private(set) var recordings: [Recording] = []
     private let dbQueue: DatabaseQueue?
     private let initializationError: Error?
+    /// Only the app's real store writes Markdown notes; stores created by
+    /// tests must not touch the user's notes folder.
+    private nonisolated let exportsNotes: Bool
 
     private convenience init() {
         let directory = Recording.recordingsDirectory.deletingLastPathComponent()
-        self.init(databaseURL: directory.appendingPathComponent("recordings.sqlite"))
+        self.init(databaseURL: directory.appendingPathComponent("recordings.sqlite"), exportsNotes: true)
     }
 
-    init(databaseURL: URL) {
+    init(databaseURL: URL, exportsNotes: Bool = false) {
+        self.exportsNotes = exportsNotes
         do {
             try FileManager.default.createDirectory(at: databaseURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             let database = try DatabaseQueue(path: databaseURL.path)
@@ -95,11 +134,12 @@ class RecordingStore: ObservableObject {
         } catch {
             dbQueue = nil
             initializationError = error
-            AppErrorCenter.shared.report("Recordings database is unavailable", error: error)
+            AppErrorCenter.shared.report(String(localized: "Recordings database is unavailable"), error: error)
         }
     }
 
     init(databaseQueue: DatabaseQueue) throws {
+        exportsNotes = false
         try Self.setupDatabase(databaseQueue)
         dbQueue = databaseQueue
         initializationError = nil
@@ -145,6 +185,35 @@ class RecordingStore: ObservableObject {
             }
         }
         
+        migrator.registerMigration("v3_litescribe_notes") { db in
+            let existing = Set(try db.columns(in: Recording.databaseTableName).map(\.name))
+            try db.alter(table: Recording.databaseTableName) { t in
+                if !existing.contains("annotation") {
+                    t.add(column: "annotation", .text).notNull().defaults(to: "")
+                }
+                if !existing.contains("translation") {
+                    t.add(column: "translation", .text).notNull().defaults(to: "")
+                }
+                if !existing.contains("translationLanguage") {
+                    t.add(column: "translationLanguage", .text).notNull().defaults(to: "")
+                }
+                if !existing.contains("isEdited") {
+                    t.add(column: "isEdited", .boolean).notNull().defaults(to: false)
+                }
+                if !existing.contains("noteFileName") {
+                    t.add(column: "noteFileName", .text)
+                }
+            }
+        }
+
+        migrator.registerMigration("v4_litescribe_title") { db in
+            let existing = Set(try db.columns(in: Recording.databaseTableName).map(\.name))
+            guard !existing.contains("title") else { return }
+            try db.alter(table: Recording.databaseTableName) { t in
+                t.add(column: "title", .text).notNull().defaults(to: "")
+            }
+        }
+
         try migrator.migrate(dbQueue)
     }
     
@@ -205,10 +274,10 @@ class RecordingStore: ObservableObject {
     func preserveFailedDictation(_ audio: RecordedAudio, error: Error) async {
         do {
             let row = try await saveFailedDictation(audio, error: error)
-            AppErrorCenter.shared.report("Recording failed", message: "\(error.localizedDescription)\nAudio saved: \(row.url.path)")
+            AppErrorCenter.shared.report(String(localized: "Recording failed"), message: String(localized: "\(error.localizedDescription)\nAudio saved: \(row.url.path)"))
         } catch {
-            AppErrorCenter.shared.report("Recording could not be added to history",
-                message: "\(error.localizedDescription)\nOriginal audio location: \(audio.url.path)")
+            AppErrorCenter.shared.report(String(localized: "Recording could not be added to history"),
+                message: String(localized: "\(error.localizedDescription)\nOriginal audio location: \(audio.url.path)"))
         }
     }
 
@@ -220,7 +289,7 @@ class RecordingStore: ObservableObject {
                     NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil)
                 }
             } catch {
-                AppErrorCenter.shared.report("Recording could not be saved", error: error)
+                AppErrorCenter.shared.report(String(localized: "Recording could not be saved"), error: error)
             }
         }
     }
@@ -236,6 +305,7 @@ class RecordingStore: ObservableObject {
         try await database().write { db in
             try recording.insert(db)
         }
+        if exportsNotes { NoteExporter.export(recording) }
     }
     
     func updateRecording(_ recording: Recording) {
@@ -246,7 +316,7 @@ class RecordingStore: ObservableObject {
                     NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil)
                 }
             } catch {
-                AppErrorCenter.shared.report("Recording could not be updated", error: error)
+                AppErrorCenter.shared.report(String(localized: "Recording could not be updated"), error: error)
             }
         }
     }
@@ -261,7 +331,7 @@ class RecordingStore: ObservableObject {
     func updateRecordingProgressOnly(_ id: UUID, transcription: String, progress: Float, status: RecordingStatus) {
         Task {
             do { try await updateRecordingProgressOnlySync(id, transcription: transcription, progress: progress, status: status) }
-            catch { AppErrorCenter.shared.report("Recording could not be updated", error: error) }
+            catch { AppErrorCenter.shared.report(String(localized: "Recording could not be updated"), error: error) }
         }
     }
     
@@ -315,6 +385,66 @@ class RecordingStore: ObservableObject {
                 ])
         }
         applyLocalProgressUpdate(id, transcription: transcription, progress: progress, status: status, isRegeneration: isRegeneration)
+        if exportsNotes, status == .completed, let saved = try? await fetchRecording(id: id) {
+            NoteExporter.export(saved)
+        }
+    }
+
+    /// Saves edits from the note editor. Only the given columns are written,
+    /// so a stale copy can never put back old text in other fields.
+    func saveEdits(
+        _ id: UUID,
+        transcription: String? = nil,
+        annotation: String? = nil,
+        translation: String? = nil,
+        translationLanguage: String? = nil,
+        title: String? = nil
+    ) async throws {
+        guard transcription != nil || annotation != nil || translation != nil || translationLanguage != nil
+                || title != nil
+        else { return }
+        _ = try await database().write { db in
+            var assignments: [ColumnAssignment] = []
+            if let transcription {
+                assignments.append(Recording.Columns.transcription.set(to: transcription))
+                assignments.append(Recording.Columns.isEdited.set(to: true))
+            }
+            if let annotation { assignments.append(Recording.Columns.annotation.set(to: annotation)) }
+            if let translation { assignments.append(Recording.Columns.translation.set(to: translation)) }
+            if let translationLanguage {
+                assignments.append(Recording.Columns.translationLanguage.set(to: translationLanguage))
+            }
+            if let title { assignments.append(Recording.Columns.title.set(to: title)) }
+            return try Recording.filter(Recording.Columns.id == id).updateAll(db, assignments)
+        }
+        NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil)
+        if exportsNotes, let saved = try await fetchRecording(id: id) {
+            NoteExporter.export(saved)
+        }
+    }
+
+    /// True if a file at this path was already imported (or dropped) before.
+    nonisolated func hasRecording(sourcePath: String) async throws -> Bool {
+        let standardized = URL(fileURLWithPath: sourcePath).standardizedFileURL.path
+        return try await database().read { db in
+            try Recording
+                .filter([sourcePath, standardized].contains(Recording.Columns.sourceFileURL))
+                .fetchCount(db) > 0
+        }
+    }
+
+    /// Remembers the note's file name; no UI refresh needed.
+    nonisolated func setNoteFileName(_ id: UUID, name: String) async throws {
+        _ = try await database().write { db in
+            try Recording.filter(Recording.Columns.id == id)
+                .updateAll(db, [Recording.Columns.noteFileName.set(to: name)])
+        }
+    }
+
+    nonisolated func fetchRecording(id: UUID) async throws -> Recording? {
+        try await database().read { db in
+            try Recording.filter(Recording.Columns.id == id).fetchOne(db)
+        }
     }
 
     nonisolated func updateSourceFileURL(_ id: UUID, sourceURL: String) async throws {
@@ -348,7 +478,7 @@ class RecordingStore: ObservableObject {
     func deleteRecording(_ recording: Recording) {
         Task {
             do { try await deleteRecordingSync(recording) }
-            catch { AppErrorCenter.shared.report("Recording could not be deleted", error: error) }
+            catch { AppErrorCenter.shared.report(String(localized: "Recording could not be deleted"), error: error) }
         }
     }
 
@@ -366,8 +496,27 @@ class RecordingStore: ObservableObject {
     func deleteAllRecordings() {
         Task {
             do { try await deleteAllRecordingsSync() }
-            catch { AppErrorCenter.shared.report("Recordings could not be deleted", error: error) }
+            catch { AppErrorCenter.shared.report(String(localized: "Recordings could not be deleted"), error: error) }
         }
+    }
+
+    /// Deletes several recordings in one transaction (one list refresh).
+    func deleteRecordingsSync(_ recordings: [Recording]) async throws {
+        guard !recordings.isEmpty else { return }
+        let ids = recordings.map(\.id)
+        _ = try await database().write { db in
+            try Recording.filter(ids.contains(Recording.Columns.id)).deleteAll(db)
+        }
+        defer { NotificationCenter.default.post(name: Self.recordingsDidUpdateNotification, object: nil) }
+        for recording in recordings where recording.isPending {
+            await TranscriptionQueue.shared.cancelRecordingAndWait(recording.id)
+        }
+        let urls = recordings.map(\.url)
+        await Task.detached(priority: .utility) {
+            for url in urls where FileManager.default.fileExists(atPath: url.path) {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }.value
     }
 
     func deleteAllRecordingsSync() async throws {
@@ -513,7 +662,11 @@ class RecordingStore: ObservableObject {
     nonisolated func searchRecordingsAsync(query: String, limit: Int = 100, offset: Int = 0) async throws -> [Recording] {
         return try await database().read { db in
             try Recording
-                .filter(Recording.Columns.transcription.like("%\(query)%").collating(.nocase))
+                .filter(
+                    Recording.Columns.transcription.like("%\(query)%").collating(.nocase)
+                    || Recording.Columns.annotation.like("%\(query)%").collating(.nocase)
+                    || Recording.Columns.translation.like("%\(query)%").collating(.nocase)
+                )
                 .order(Recording.Columns.timestamp.desc)
                 .limit(limit, offset: offset)
                 .fetchAll(db)
@@ -524,5 +677,5 @@ class RecordingStore: ObservableObject {
 struct PreservedAudioError: LocalizedError {
     let url: URL
     let underlying: Error
-    var errorDescription: String? { "\(underlying.localizedDescription)\nAudio preserved at: \(url.path)" }
+    var errorDescription: String? { String(localized: "\(underlying.localizedDescription)\nAudio preserved at: \(url.path)") }
 }

@@ -128,3 +128,6 @@ dev_config.json
 agent/.venv/
 agent/logs/
 /libautocorrect/target/
+
+# LiteScribe: per-agent derived data and QA folders
+build-*/

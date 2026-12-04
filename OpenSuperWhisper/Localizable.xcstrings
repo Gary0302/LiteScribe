@@ -1,0 +1,6021 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@\nAudio preserved at: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@\n音訊已保留在：%2$@"
+          }
+        }
+      }
+    },
+    "%@\nAudio saved: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@\n音訊已儲存：%2$@"
+          }
+        }
+      }
+    },
+    "%@\nNotes folder: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@\n筆記資料夾：%2$@"
+          }
+        }
+      }
+    },
+    "%@\nOriginal audio location: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@\n原始音訊位置：%2$@"
+          }
+        }
+      }
+    },
+    "%@\nThe previous transcript was kept.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@\n已保留先前的逐字稿。"
+          }
+        }
+      }
+    },
+    "%@ / %@": {
+      "shouldTranslate": false
+    },
+    "%@ can't be translated on this Mac and stays as is.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@無法在這台 Mac 上翻譯，會保留原文。"
+          }
+        }
+      }
+    },
+    "%@ characters": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 字"
+          }
+        }
+      }
+    },
+    "%@ language pack needed (downloads once)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要%@語言套件（只需下載一次）"
+          }
+        }
+      }
+    },
+    "%@ used": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已使用 %@"
+          }
+        }
+      }
+    },
+    "%@ with %@ starting from %@ will be deleted.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將刪除自 %3$@ 起的 %1$@及%2$@。"
+          }
+        }
+      }
+    },
+    "%@ words": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 個單字"
+          }
+        }
+      }
+    },
+    "%@: the file is empty": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：檔案是空的"
+          }
+        }
+      }
+    },
+    "%@: unknown text encoding": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：無法辨識的文字編碼"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld audio file(s) queued for transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個音訊檔已排入轉錄佇列"
+          }
+        }
+      }
+    },
+    "%lld notes deleted": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld note deleted"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notes deleted"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刪除 %lld 則筆記"
+          }
+        }
+      }
+    },
+    "%lld notes selected": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld note selected"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld notes selected"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已選取 %lld 則筆記"
+          }
+        }
+      }
+    },
+    "%lld of %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 個，共 %@ 個"
+          }
+        }
+      }
+    },
+    "%lld recording(s) with their transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 段錄音（含逐字稿）"
+          }
+        }
+      }
+    },
+    "%lld selected": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已選取 %lld 則"
+          }
+        }
+      }
+    },
+    "%lld skipped (already imported)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過 %lld 個（先前已匯入）"
+          }
+        }
+      }
+    },
+    "%lld transcript(s) without audio": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 份逐字稿（無音訊）"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "shouldTranslate": false
+    },
+    "0.75×": {
+      "shouldTranslate": false
+    },
+    "1 character": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 字"
+          }
+        }
+      }
+    },
+    "1 word": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 個單字"
+          }
+        }
+      }
+    },
+    "1.25×": {
+      "shouldTranslate": false
+    },
+    "1.5×": {
+      "shouldTranslate": false
+    },
+    "1×": {
+      "shouldTranslate": false
+    },
+    "Aa": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aa"
+          }
+        }
+      }
+    },
+    "Accessibility Access (optional)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輔助使用權限（選用）"
+          }
+        }
+      }
+    },
+    "Add Paragraph Breaks": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動分段"
+          }
+        }
+      }
+    },
+    "Add Space After Sentence": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "句尾加上空格"
+          }
+        }
+      }
+    },
+    "Add a note…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增筆記…"
+          }
+        }
+      }
+    },
+    "Add key points, questions or to-dos": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加上重點、問題或待辦"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階"
+          }
+        }
+      }
+    },
+    "Allow Microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許使用麥克風"
+          }
+        }
+      }
+    },
+    "Allow the microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許使用麥克風"
+          }
+        }
+      }
+    },
+    "Allow the microphone to continue": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先允許使用麥克風再繼續"
+          }
+        }
+      }
+    },
+    "Another model is downloading. Wait for it to finish or cancel it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一個模型正在下載，請等它完成或先取消。"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外觀"
+          }
+        }
+      }
+    },
+    "Appends a space when transcription ends with punctuation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄結果以標點結尾時，在後面加一個空格"
+          }
+        }
+      }
+    },
+    "Application": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "應用程式"
+          }
+        }
+      }
+    },
+    "Arabic": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿拉伯文"
+          }
+        }
+      }
+    },
+    "Are you sure you want to delete all recordings? This action cannot be undone.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定要刪除所有錄音嗎？此動作無法復原。"
+          }
+        }
+      }
+    },
+    "Audio & History Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊與歷史記錄資料夾"
+          }
+        }
+      }
+    },
+    "Audio is transcribed. A .txt with the same name as its audio is kept as the transcript.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊會被轉錄；與音訊同名的 .txt 會保留為逐字稿。"
+          }
+        }
+      }
+    },
+    "Auto-delete old recordings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動刪除舊錄音"
+          }
+        }
+      }
+    },
+    "Auto-detect": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動偵測"
+          }
+        }
+      }
+    },
+    "Auto-detect (recommended)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動偵測（建議）"
+          }
+        }
+      }
+    },
+    "Auto-paste Transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動貼上轉錄結果"
+          }
+        }
+      }
+    },
+    "Automatically delete recordings and their transcriptions older than the selected number of days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動刪除超過所選天數的錄音及其轉錄內容"
+          }
+        }
+      }
+    },
+    "Automatically paste into the focused app": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動貼到目前使用中的 App"
+          }
+        }
+      }
+    },
+    "Available to download": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可下載"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        }
+      }
+    },
+    "Back 5 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倒轉 5 秒"
+          }
+        }
+      }
+    },
+    "Balanced speed and accuracy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兼顧速度與準確度"
+          }
+        }
+      }
+    },
+    "Based on OpenSuperWhisper": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基於 OpenSuperWhisper"
+          }
+        }
+      }
+    },
+    "Beam Size": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beam 大小"
+          }
+        }
+      }
+    },
+    "Beam Size:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beam 大小："
+          }
+        }
+      }
+    },
+    "Beam search can provide better results but is slower": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beam Search 可能得到較好的結果，但速度較慢"
+          }
+        }
+      }
+    },
+    "Bigger": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大"
+          }
+        }
+      }
+    },
+    "Built-in": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "內建"
+          }
+        }
+      }
+    },
+    "Bulgarian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保加利亞文"
+          }
+        }
+      }
+    },
+    "Busy…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "忙碌中…"
+          }
+        }
+      }
+    },
+    "Button 3 (Middle)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵 3（中鍵）"
+          }
+        }
+      }
+    },
+    "Button 4 (Back)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵 4（上一頁）"
+          }
+        }
+      }
+    },
+    "Button 5 (Forward)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵 5（下一頁）"
+          }
+        }
+      }
+    },
+    "Button 6": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵 6"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel without confirmation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消時不需確認"
+          }
+        }
+      }
+    },
+    "Cancelled recording could not be removed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法移除已取消的錄音"
+          }
+        }
+      }
+    },
+    "Cannot transcribe again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法重新轉錄"
+          }
+        }
+      }
+    },
+    "Catalan": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加泰隆尼亞文"
+          }
+        }
+      }
+    },
+    "Chinese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中文"
+          }
+        }
+      }
+    },
+    "Chinese Characters": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繁簡轉換"
+          }
+        }
+      }
+    },
+    "Choose Use next to a downloaded model to transcribe recordings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在已下載的模型旁按「使用」，就能轉錄錄音。"
+          }
+        }
+      }
+    },
+    "Choose audio files, .txt transcripts or a folder. Files with the same name (e.g. talk.mp3 + talk.txt) are imported together.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇音訊檔、.txt 逐字稿或資料夾。同名的檔案（例如 talk.mp3 + talk.txt）會一起匯入。"
+          }
+        }
+      }
+    },
+    "Choose how to trigger recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇開始錄音的方式"
+          }
+        }
+      }
+    },
+    "Choose microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇麥克風"
+          }
+        }
+      }
+    },
+    "Choose where LiteScribe saves your Markdown notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇 LiteScribe 儲存 Markdown 筆記的位置"
+          }
+        }
+      }
+    },
+    "Choose…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇…"
+          }
+        }
+      }
+    },
+    "Clean Up": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理"
+          }
+        }
+      }
+    },
+    "Clean up the transcript (each step can be undone with ⌘Z)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理逐字稿（每一步都能用 ⌘Z 復原）"
+          }
+        }
+      }
+    },
+    "Clear search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除搜尋"
+          }
+        }
+      }
+    },
+    "Click to record": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下開始錄音"
+          }
+        }
+      }
+    },
+    "Click to toggle recording, or hold when Hold to Record is on. The left and right buttons are reserved — pick the middle or an extra (thumb) button.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下切換錄音；開啟「按住錄音」時則按住錄音。左右鍵保留給一般操作，請選擇中鍵或額外的（拇指）按鍵。"
+          }
+        }
+      }
+    },
+    "Clipboard & Paste": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剪貼板與貼上"
+          }
+        }
+      }
+    },
+    "Close (Esc)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉（Esc）"
+          }
+        }
+      }
+    },
+    "Collapse My Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收合我的筆記"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收合"
+          }
+        }
+      }
+    },
+    "Connecting to microphone…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在連接麥克風…"
+          }
+        }
+      }
+    },
+    "Connecting...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線中…"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "Convert to Simplified Chinese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉換為簡體中文"
+          }
+        }
+      }
+    },
+    "Convert to Traditional Chinese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉換為繁體中文"
+          }
+        }
+      }
+    },
+    "Converting...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉換中…"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拷貝"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝"
+          }
+        }
+      }
+    },
+    "Copy Text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝文字"
+          }
+        }
+      }
+    },
+    "Copy Transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝逐字稿"
+          }
+        }
+      }
+    },
+    "Copy Translation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝翻譯"
+          }
+        }
+      }
+    },
+    "Copy entire text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝全文"
+          }
+        }
+      }
+    },
+    "Copy to Clipboard": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝到剪貼板"
+          }
+        }
+      }
+    },
+    "Copy, export and more": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝、匯出等更多功能"
+          }
+        }
+      }
+    },
+    "Copy, export, text size and more": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝、輸出、文字大小等"
+          }
+        }
+      }
+    },
+    "Could not import:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法匯入："
+          }
+        }
+      }
+    },
+    "Couldn't delete %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除「%@」"
+          }
+        }
+      }
+    },
+    "Couldn’t transcribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法轉錄"
+          }
+        }
+      }
+    },
+    "Croatian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "克羅埃西亞文"
+          }
+        }
+      }
+    },
+    "Czech": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷克文"
+          }
+        }
+      }
+    },
+    "Danish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹麥文"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
+          }
+        }
+      }
+    },
+    "Debug Mode": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除錯模式"
+          }
+        }
+      }
+    },
+    "Debug Options": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "除錯選項"
+          }
+        }
+      }
+    },
+    "Decoding Strategy": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解碼策略"
+          }
+        }
+      }
+    },
+    "Default Size (%lld pt)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設大小（%lld pt）"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除"
+          }
+        }
+      }
+    },
+    "Delete %@?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除「%@」嗎？"
+          }
+        }
+      }
+    },
+    "Delete %lld Notes": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld Note"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld Notes"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除 %lld 則筆記"
+          }
+        }
+      }
+    },
+    "Delete %lld notes?": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld note?"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Delete %lld notes?"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除 %lld 則筆記嗎？"
+          }
+        }
+      }
+    },
+    "Delete All": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部刪除"
+          }
+        }
+      }
+    },
+    "Delete All Recordings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除所有錄音"
+          }
+        }
+      }
+    },
+    "Delete Old Recordings?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除舊錄音嗎？"
+          }
+        }
+      }
+    },
+    "Delete Translation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除翻譯"
+          }
+        }
+      }
+    },
+    "Delete all recordings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除所有錄音"
+          }
+        }
+      }
+    },
+    "Delete from History": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從歷史記錄中刪除"
+          }
+        }
+      }
+    },
+    "Delete recordings older than": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除超過以下天數的錄音"
+          }
+        }
+      }
+    },
+    "Deleted models go to the Trash. Empty the Trash to free the space.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除的模型會移到垃圾桶，清空垃圾桶後才會釋放空間。"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除⋯"
+          }
+        }
+      }
+    },
+    "Deselect All": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消全選"
+          }
+        }
+      }
+    },
+    "Detect": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動偵測"
+          }
+        }
+      }
+    },
+    "Directory:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料夾："
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捨棄"
+          }
+        }
+      }
+    },
+    "Discard Recording…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捨棄錄音⋯"
+          }
+        }
+      }
+    },
+    "Discard this recording?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要捨棄這段錄音嗎？"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載"
+          }
+        }
+      }
+    },
+    "Download Error": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載錯誤"
+          }
+        }
+      }
+    },
+    "Download Models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載模型"
+          }
+        }
+      }
+    },
+    "Download a model below to transcribe recordings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在下方下載一個模型，才能轉錄錄音。"
+          }
+        }
+      }
+    },
+    "Download a model to get started": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載一個模型即可開始使用"
+          }
+        }
+      }
+    },
+    "Download a speech model to continue": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載語音模型後才能繼續"
+          }
+        }
+      }
+    },
+    "Download the speech model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載語音模型"
+          }
+        }
+      }
+    },
+    "Download this model and use it": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載並使用這個模型"
+          }
+        }
+      }
+    },
+    "Downloading": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載中"
+          }
+        }
+      }
+    },
+    "Downloading language…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載語言…"
+          }
+        }
+      }
+    },
+    "Downloading the speech model… %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下載語音模型⋯ %@"
+          }
+        }
+      }
+    },
+    "Downloads the language once; translating then runs on this Mac": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言只需下載一次，之後翻譯都在這台 Mac 上進行"
+          }
+        }
+      }
+    },
+    "Drop audio or text files here to import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把音檔或文字檔拖到這裡匯入"
+          }
+        }
+      }
+    },
+    "Drop audio or text files into the window to import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把音檔或文字檔拖進視窗即可匯入"
+          }
+        }
+      }
+    },
+    "Drop audio, transcripts or a folder to import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖放音訊、逐字稿或資料夾即可匯入"
+          }
+        }
+      }
+    },
+    "Drop to import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放開即可匯入"
+          }
+        }
+      }
+    },
+    "Dutch": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "荷蘭文"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯"
+          }
+        }
+      }
+    },
+    "Edit transcript, add notes, translate": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯逐字稿、加筆記、翻譯"
+          }
+        }
+      }
+    },
+    "Edit, Annotate & Translate…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯、加註與翻譯…"
+          }
+        }
+      }
+    },
+    "Edited": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已編輯"
+          }
+        }
+      }
+    },
+    "Editing…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編輯中…"
+          }
+        }
+      }
+    },
+    "Enable additional logging and debugging information": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用額外的記錄與除錯資訊"
+          }
+        }
+      }
+    },
+    "Engine": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引擎"
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "英文"
+          }
+        }
+      }
+    },
+    "English-only, higher recall": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅限英文，較少漏字"
+          }
+        }
+      }
+    },
+    "Estonian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "愛沙尼亞文"
+          }
+        }
+      }
+    },
+    "Expand My Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開我的筆記"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展開"
+          }
+        }
+      }
+    },
+    "Export as Markdown…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出為 Markdown⋯"
+          }
+        }
+      }
+    },
+    "Export failed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出失敗"
+          }
+        }
+      }
+    },
+    "Exported": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已匯出"
+          }
+        }
+      }
+    },
+    "External": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外接"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        }
+      }
+    },
+    "Failed to transcribe: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄失敗：%@"
+          }
+        }
+      }
+    },
+    "Fastest processing": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "處理速度最快"
+          }
+        }
+      }
+    },
+    "Fastest. English and European languages only — no Chinese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最快。只支援英文和歐洲語言，不支援中文"
+          }
+        }
+      }
+    },
+    "Fastest. English only — no Chinese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最快。只支援英文，不支援中文"
+          }
+        }
+      }
+    },
+    "File could not be queued": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將檔案排入佇列"
+          }
+        }
+      }
+    },
+    "Find": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找"
+          }
+        }
+      }
+    },
+    "Find & Replace": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找與取代"
+          }
+        }
+      }
+    },
+    "Find & Replace (⌘F)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找與取代（⌘F）"
+          }
+        }
+      }
+    },
+    "Find & Replace (⌥⌘F)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找與取代（⌥⌘F）"
+          }
+        }
+      }
+    },
+    "Find & Replace (⌥⌘F). ⌘F finds, ⌘G jumps to the next match.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尋找與取代（⌥⌘F）。⌘F 尋找，⌘G 跳到下一個符合項目。"
+          }
+        }
+      }
+    },
+    "Find in note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在筆記中尋找"
+          }
+        }
+      }
+    },
+    "Finish selecting": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成選取"
+          }
+        }
+      }
+    },
+    "Finnish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芬蘭文"
+          }
+        }
+      }
+    },
+    "Fix Spacing Between Chinese and English": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正中英文之間的空格"
+          }
+        }
+      }
+    },
+    "Fold My Notes to one line": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將我的筆記收合成一行"
+          }
+        }
+      }
+    },
+    "Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料夾"
+          }
+        }
+      }
+    },
+    "Font": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字體"
+          }
+        }
+      }
+    },
+    "Forward 5 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快轉 5 秒"
+          }
+        }
+      }
+    },
+    "French": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "法文"
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來源語言"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一般"
+          }
+        }
+      }
+    },
+    "German": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "德文"
+          }
+        }
+      }
+    },
+    "Get Started": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始使用"
+          }
+        }
+      }
+    },
+    "Grant Access": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授予權限"
+          }
+        }
+      }
+    },
+    "Grant Permission": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授予權限"
+          }
+        }
+      }
+    },
+    "Greek": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "希臘文"
+          }
+        }
+      }
+    },
+    "Has notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有筆記"
+          }
+        }
+      }
+    },
+    "Has your notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "含有你的筆記"
+          }
+        }
+      }
+    },
+    "Hebrew": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "希伯來文"
+          }
+        }
+      }
+    },
+    "Hebrew fine-tune of Turbo V3 by ivrit.ai. Sets the language to Hebrew.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ivrit.ai 以 Turbo V3 微調的希伯來文模型，會將語言設為希伯來文。"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏"
+          }
+        }
+      }
+    },
+    "Hide (keeps recording)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏（會繼續錄音）"
+          }
+        }
+      }
+    },
+    "Hide Mini Recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏迷你錄音器"
+          }
+        }
+      }
+    },
+    "Hide Replace": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏取代"
+          }
+        }
+      }
+    },
+    "Hide, keep recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏，繼續錄音"
+          }
+        }
+      }
+    },
+    "High accuracy, best quality": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準確度高，品質最佳"
+          }
+        }
+      }
+    },
+    "Higher values make the output more random": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "數值越高，輸出越隨機"
+          }
+        }
+      }
+    },
+    "Hindi": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印地文"
+          }
+        }
+      }
+    },
+    "History Storage": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歷史記錄儲存空間"
+          }
+        }
+      }
+    },
+    "Hold the shortcut to record, release to stop": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住快捷鍵錄音，放開即停止"
+          }
+        }
+      }
+    },
+    "Hold to Record": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住錄音"
+          }
+        }
+      }
+    },
+    "How it works": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用方式"
+          }
+        }
+      }
+    },
+    "Hungarian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匈牙利文"
+          }
+        }
+      }
+    },
+    "Import": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入"
+          }
+        }
+      }
+    },
+    "Import Audio or Transcripts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入音訊或逐字稿"
+          }
+        }
+      }
+    },
+    "Import Audio or Transcripts…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入音訊或逐字稿…"
+          }
+        }
+      }
+    },
+    "Import audio (mp3, m4a, wav…), .txt transcripts or a whole folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入音訊（mp3、m4a、wav…）、.txt 逐字稿或整個資料夾"
+          }
+        }
+      }
+    },
+    "Import audio, transcripts or a folder (⌘O)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入音檔、逐字稿或整個資料夾（⌘O）"
+          }
+        }
+      }
+    },
+    "Import finished": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入完成"
+          }
+        }
+      }
+    },
+    "Import finished with problems": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入完成，但有部分問題"
+          }
+        }
+      }
+    },
+    "Imported text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入的文字"
+          }
+        }
+      }
+    },
+    "In queue...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排隊中…"
+          }
+        }
+      }
+    },
+    "In use": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        }
+      }
+    },
+    "Indonesian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "印尼文"
+          }
+        }
+      }
+    },
+    "Initial Prompt": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初始提示詞"
+          }
+        }
+      }
+    },
+    "Interface Language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "介面語言"
+          }
+        }
+      }
+    },
+    "It turns speech into text on this Mac. You only download it once.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它會在這台 Mac 上把語音轉成文字，只需要下載一次。"
+          }
+        }
+      }
+    },
+    "Italian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "義大利文"
+          }
+        }
+      }
+    },
+    "Its files (%@) are moved to the Trash.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的檔案（%@）會移到垃圾桶。"
+          }
+        }
+      }
+    },
+    "Its files are moved to the Trash.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的檔案會移到垃圾桶。"
+          }
+        }
+      }
+    },
+    "Japanese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日文"
+          }
+        }
+      }
+    },
+    "Keep as transcribed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留原始轉錄結果"
+          }
+        }
+      }
+    },
+    "Keep transcription in clipboard after recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音後將轉錄結果保留在剪貼板"
+          }
+        }
+      }
+    },
+    "Key Combination": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "組合鍵"
+          }
+        }
+      }
+    },
+    "Key points, questions, to-dos… Saved with this note and kept when it is transcribed again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重點、問題、待辦⋯⋯會跟這則筆記一起儲存，重新轉錄時也會保留。"
+          }
+        }
+      }
+    },
+    "Korean": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "韓文"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        }
+      }
+    },
+    "Language Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言設定"
+          }
+        }
+      }
+    },
+    "Language of the transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字稿的語言"
+          }
+        }
+      }
+    },
+    "Last transcription could not be loaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入最近一次的轉錄"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稍後"
+          }
+        }
+      }
+    },
+    "Latvian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拉脫維亞文"
+          }
+        }
+      }
+    },
+    "Launch without opening the main window; use the menu bar icon to open it": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動時不打開主視窗；可從選單列圖像打開"
+          }
+        }
+      }
+    },
+    "Launch without opening the window, and hide the Dock icon when the window is closed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動時不打開視窗，關閉視窗後也隱藏 Dock 圖示"
+          }
+        }
+      }
+    },
+    "Leave empty to use the built-in prompt for Chinese–English lectures (recommended): “%@”": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留空即使用內建的中英混合課堂提示詞（建議）：「%@」"
+          }
+        }
+      }
+    },
+    "Left ⇧ Shift": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 ⇧ Shift"
+          }
+        }
+      }
+    },
+    "Left ⌃ Control": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 ⌃ Control"
+          }
+        }
+      }
+    },
+    "Left ⌘ Command": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 ⌘ Command"
+          }
+        }
+      }
+    },
+    "Left ⌥ Option": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左側 ⌥ Option"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淺色"
+          }
+        }
+      }
+    },
+    "LiteScribe": {
+      "shouldTranslate": false
+    },
+    "LiteScribe could not relaunch": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteScribe 無法重新開啟"
+          }
+        }
+      }
+    },
+    "LiteScribe couldn't load a speech model. Download or choose one in Settings → Speech Model.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteScribe 無法載入語音模型。請到「設定」→「語音模型」下載或選擇一個。"
+          }
+        }
+      }
+    },
+    "LiteScribe needs your microphone to record. Audio stays on this Mac.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteScribe 需要麥克風才能錄音。音訊只會留在這台 Mac 上。"
+          }
+        }
+      }
+    },
+    "Lithuanian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立陶宛文"
+          }
+        }
+      }
+    },
+    "Loading Whisper Model...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入 Whisper 模型…"
+          }
+        }
+      }
+    },
+    "Loading speech model…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入語音模型…"
+          }
+        }
+      }
+    },
+    "Maltese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "馬爾他文"
+          }
+        }
+      }
+    },
+    "Markdown Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markdown 筆記"
+          }
+        }
+      }
+    },
+    "Match Case": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大小寫須相符"
+          }
+        }
+      }
+    },
+    "Match System": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟隨系統"
+          }
+        }
+      }
+    },
+    "Match case": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大小寫須相符"
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風"
+          }
+        }
+      }
+    },
+    "Microphone Access": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限"
+          }
+        }
+      }
+    },
+    "Microphone access is not granted. Enable it in System Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未取得麥克風權限，請到「系統設定」開啟。"
+          }
+        }
+      }
+    },
+    "Microphone access is off.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限已關閉。"
+          }
+        }
+      }
+    },
+    "Microphone access is off. Turn on LiteScribe in System Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風權限已關閉。請在「系統設定」中開啟 LiteScribe。"
+          }
+        }
+      }
+    },
+    "Microphone is off": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風未開啟"
+          }
+        }
+      }
+    },
+    "Microphone is on": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風已開啟"
+          }
+        }
+      }
+    },
+    "Mini Recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迷你錄音器"
+          }
+        }
+      }
+    },
+    "Mini recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迷你錄音器"
+          }
+        }
+      }
+    },
+    "Mini recorder from any app — press again to record": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何 App 中打開迷你錄音器，再按一次開始錄音"
+          }
+        }
+      }
+    },
+    "Mini recorder, from any app": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迷你錄音器，在任何 App 中都能用"
+          }
+        }
+      }
+    },
+    "Mixed Chinese and English is translated in full, on this Mac.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中英夾雜的內容會完整翻譯，全程在這台 Mac 上進行。"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型"
+          }
+        }
+      }
+    },
+    "Model Parameters": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型參數"
+          }
+        }
+      }
+    },
+    "Model could not be loaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入模型"
+          }
+        }
+      }
+    },
+    "Model server returned HTTP %lld. Please try again later.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型伺服器回傳 HTTP %lld，請稍後再試。"
+          }
+        }
+      }
+    },
+    "Models Directory:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型資料夾："
+          }
+        }
+      }
+    },
+    "Modifier Key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修飾鍵"
+          }
+        }
+      }
+    },
+    "Monospaced": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等寬"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        }
+      }
+    },
+    "More for the translation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多翻譯選項"
+          }
+        }
+      }
+    },
+    "Most accurate for lectures that mix Chinese and English": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中英混雜的課堂最準確"
+          }
+        }
+      }
+    },
+    "Mouse Button": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑鼠按鍵"
+          }
+        }
+      }
+    },
+    "Move this model to the Trash": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將這個模型移到垃圾桶"
+          }
+        }
+      }
+    },
+    "Move to Trash": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移到垃圾桶"
+          }
+        }
+      }
+    },
+    "Moved %@ to the Trash.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已將「%@」移到垃圾桶。"
+          }
+        }
+      }
+    },
+    "Multilingual, 25 languages": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多語言，支援 25 種語言"
+          }
+        }
+      }
+    },
+    "My Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的筆記"
+          }
+        }
+      }
+    },
+    "My notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的筆記"
+          }
+        }
+      }
+    },
+    "New Recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新錄音"
+          }
+        }
+      }
+    },
+    "Next match": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一個符合項目"
+          }
+        }
+      }
+    },
+    "Next match (Return)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一個符合項目（Return）"
+          }
+        }
+      }
+    },
+    "No Speech Threshold": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無語音門檻"
+          }
+        }
+      }
+    },
+    "No Speech Threshold:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無語音門檻："
+          }
+        }
+      }
+    },
+    "No audio input is available.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可用的音訊輸入裝置。"
+          }
+        }
+      }
+    },
+    "No download URL received": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有收到下載網址"
+          }
+        }
+      }
+    },
+    "No microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有麥克風"
+          }
+        }
+      }
+    },
+    "No microphone available": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可用的麥克風"
+          }
+        }
+      }
+    },
+    "No microphone found": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到麥克風"
+          }
+        }
+      }
+    },
+    "No microphones available": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可用的麥克風"
+          }
+        }
+      }
+    },
+    "No models downloaded yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未下載任何模型。"
+          }
+        }
+      }
+    },
+    "No notes yet": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有筆記"
+          }
+        }
+      }
+    },
+    "No results": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有結果"
+          }
+        }
+      }
+    },
+    "No results found": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到結果"
+          }
+        }
+      }
+    },
+    "No sound was recorded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有錄到聲音"
+          }
+        }
+      }
+    },
+    "No speech detected": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到語音"
+          }
+        }
+      }
+    },
+    "No speech model in use": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前沒有使用中的語音模型"
+          }
+        }
+      }
+    },
+    "No speech was detected in the audio.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊中未偵測到語音。"
+          }
+        }
+      }
+    },
+    "No speech was detected in this recording.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這段錄音中沒有偵測到語音。"
+          }
+        }
+      }
+    },
+    "No transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有逐字稿"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無"
+          }
+        }
+      }
+    },
+    "Not saved": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未儲存"
+          }
+        }
+      }
+    },
+    "Not saved: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未儲存：%@"
+          }
+        }
+      }
+    },
+    "Note could not be opened": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法打開筆記"
+          }
+        }
+      }
+    },
+    "Note could not be saved": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存筆記"
+          }
+        }
+      }
+    },
+    "Note could not be shown": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法顯示筆記"
+          }
+        }
+      }
+    },
+    "Note deleted": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已刪除筆記"
+          }
+        }
+      }
+    },
+    "Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筆記"
+          }
+        }
+      }
+    },
+    "Notes Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筆記資料夾"
+          }
+        }
+      }
+    },
+    "Notes could not be deleted": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筆記無法刪除"
+          }
+        }
+      }
+    },
+    "Notes could not be loaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筆記無法載入"
+          }
+        }
+      }
+    },
+    "Notes folder could not be opened": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法打開筆記資料夾"
+          }
+        }
+      }
+    },
+    "Nothing leaves your computer": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有內容都不會離開你的電腦"
+          }
+        }
+      }
+    },
+    "Nothing to import.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可匯入的檔案。"
+          }
+        }
+      }
+    },
+    "Nothing to transcribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有可轉錄的內容"
+          }
+        }
+      }
+    },
+    "Now using %@.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在使用「%@」。"
+          }
+        }
+      }
+    },
+    "Number of beams to use in beam search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beam Search 使用的 beam 數量"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        }
+      }
+    },
+    "On this Mac": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這台 Mac 上"
+          }
+        }
+      }
+    },
+    "One .md file per recording, with date, duration and source at the top. Works with Obsidian, Bear, Typora and any text editor.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每段錄音一個 .md 檔，開頭附上日期、長度和來源。可搭配 Obsidian、Bear、Typora 或任何文字編輯器使用。"
+          }
+        }
+      }
+    },
+    "One-click fixes. Each can be undone with ⌘Z.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一鍵修正，每一項都可以用 ⌘Z 還原。"
+          }
+        }
+      }
+    },
+    "One-tap to toggle recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下即可切換錄音"
+          }
+        }
+      }
+    },
+    "Only needed for modifier-key shortcuts and auto-paste. Recording and notes work without it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有修飾鍵快捷鍵和自動貼上需要此權限，沒有它也能錄音和做筆記。"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開"
+          }
+        }
+      }
+    },
+    "Open Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開資料夾"
+          }
+        }
+      }
+    },
+    "Open LiteScribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開 LiteScribe"
+          }
+        }
+      }
+    },
+    "Open Markdown note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開 Markdown 筆記"
+          }
+        }
+      }
+    },
+    "Open Note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開筆記"
+          }
+        }
+      }
+    },
+    "Open Notes Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開筆記資料夾"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開系統設定"
+          }
+        }
+      }
+    },
+    "Open in Finder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中打開"
+          }
+        }
+      }
+    },
+    "Open in New Window": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在新視窗中打開"
+          }
+        }
+      }
+    },
+    "Open models directory": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開模型資料夾"
+          }
+        }
+      }
+    },
+    "Open notes folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開筆記資料夾"
+          }
+        }
+      }
+    },
+    "Open notes folder in Finder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中打開筆記資料夾"
+          }
+        }
+      }
+    },
+    "Open the Markdown note in your default editor": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用預設的編輯器打開 Markdown 筆記"
+          }
+        }
+      }
+    },
+    "Open the folder with recorded audio and the history database (notes are saved separately, see the Notes tab)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開存放錄音檔與歷史記錄資料庫的資料夾（筆記另外存放，請見「筆記」標籤頁）"
+          }
+        }
+      }
+    },
+    "Open-Source Licenses": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開放原始碼授權"
+          }
+        }
+      }
+    },
+    "Optional text to guide the model's transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用來引導模型轉錄的文字（選填）"
+          }
+        }
+      }
+    },
+    "Other models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他模型"
+          }
+        }
+      }
+    },
+    "Output Options": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸出選項"
+          }
+        }
+      }
+    },
+    "Parakeet": {
+      "shouldTranslate": false
+    },
+    "Parakeet Model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet 模型"
+          }
+        }
+      }
+    },
+    "Parakeet models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parakeet 模型"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停"
+          }
+        }
+      }
+    },
+    "Pause (⌥Space)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停（⌥ 空白鍵）"
+          }
+        }
+      }
+    },
+    "Pause or Resume Recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停或繼續錄音"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停"
+          }
+        }
+      }
+    },
+    "Paused, %@ recorded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停，已錄 %@"
+          }
+        }
+      }
+    },
+    "Pick a language and press Translate. The translation is saved in the Markdown note under “Translation”, and you can edit it here.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇語言後按「翻譯」。譯文會存在 Markdown 筆記的「翻譯」段落，也可以在這裡編輯。"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放"
+          }
+        }
+      }
+    },
+    "Play (⌥Space)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放（⌥ 空白鍵）"
+          }
+        }
+      }
+    },
+    "Play a notification sound when recording begins": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始錄音時播放提示音"
+          }
+        }
+      }
+    },
+    "Play sound when recording starts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始錄音時播放音效"
+          }
+        }
+      }
+    },
+    "Playback position": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放位置"
+          }
+        }
+      }
+    },
+    "Playback speed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放速度"
+          }
+        }
+      }
+    },
+    "Polish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "波蘭文"
+          }
+        }
+      }
+    },
+    "Pops up when a recording starts; you can hide it at any time": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始錄音時會自動跳出，隨時可以隱藏"
+          }
+        }
+      }
+    },
+    "Portuguese": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "葡萄牙文"
+          }
+        }
+      }
+    },
+    "Press": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何地方按下"
+          }
+        }
+      }
+    },
+    "Press Esc to cancel": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再按一次 Esc 取消"
+          }
+        }
+      }
+    },
+    "Press your new shortcut combination...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請按下新的快捷鍵組合…"
+          }
+        }
+      }
+    },
+    "Previous 30 Days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去 30 天"
+          }
+        }
+      }
+    },
+    "Previous 7 Days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去 7 天"
+          }
+        }
+      }
+    },
+    "Previous match": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一個符合項目"
+          }
+        }
+      }
+    },
+    "Previous match (⇧Return)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一個符合項目（⇧Return）"
+          }
+        }
+      }
+    },
+    "Pro Tip:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小技巧："
+          }
+        }
+      }
+    },
+    "Processing...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "處理中…"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進度"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已就緒"
+          }
+        }
+      }
+    },
+    "Ready to record": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備錄音"
+          }
+        }
+      }
+    },
+    "Recommended": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建議"
+          }
+        }
+      }
+    },
+    "Recommended. Best for Chinese + English lectures": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推薦，最適合中英混合的課堂"
+          }
+        }
+      }
+    },
+    "Record a lecture or a voice memo. Each transcription is saved as a Markdown note in your notes folder.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄下課堂或語音備忘錄。每份逐字稿都會存成 Markdown 筆記，放在你的筆記資料夾中。"
+          }
+        }
+      }
+    },
+    "Record again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再錄一段"
+          }
+        }
+      }
+    },
+    "Record lectures and voice notes.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄下課堂與語音筆記。"
+          }
+        }
+      }
+    },
+    "Record lectures and voice notes. They're transcribed right on this Mac.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄下課堂和語音筆記，直接在這台 Mac 上轉成文字。"
+          }
+        }
+      }
+    },
+    "Record — notes appear on the left and transcribe in the background": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音：筆記會出現在左側，並在背景轉錄"
+          }
+        }
+      }
+    },
+    "Recorded audio and the history database. Notes are saved separately, in the notes folder.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄下的音訊和歷史紀錄資料庫。筆記另外存放在筆記資料夾。"
+          }
+        }
+      }
+    },
+    "Recording Behavior": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音行為"
+          }
+        }
+      }
+    },
+    "Recording Trigger": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音觸發方式"
+          }
+        }
+      }
+    },
+    "Recording could not be added to history": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將錄音加入歷史記錄"
+          }
+        }
+      }
+    },
+    "Recording could not be deleted": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除錄音"
+          }
+        }
+      }
+    },
+    "Recording could not be queued": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法將錄音排入佇列"
+          }
+        }
+      }
+    },
+    "Recording could not be saved": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法儲存錄音"
+          }
+        }
+      }
+    },
+    "Recording could not be updated": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法更新錄音"
+          }
+        }
+      }
+    },
+    "Recording failed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音失敗"
+          }
+        }
+      }
+    },
+    "Recording, %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音中，%@"
+          }
+        }
+      }
+    },
+    "Recording, %@ elapsed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音中，已錄 %@"
+          }
+        }
+      }
+    },
+    "Recording...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音中…"
+          }
+        }
+      }
+    },
+    "Recordings could not be deleted": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法刪除錄音"
+          }
+        }
+      }
+    },
+    "Recordings could not be loaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入錄音"
+          }
+        }
+      }
+    },
+    "Recordings database is unavailable": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用錄音資料庫"
+          }
+        }
+      }
+    },
+    "Recordings on disk:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音佔用空間："
+          }
+        }
+      }
+    },
+    "Regenerate transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄"
+          }
+        }
+      }
+    },
+    "Relaunch": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新開啟"
+          }
+        }
+      }
+    },
+    "Relaunch LiteScribe now?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要立即重新開啟 LiteScribe 嗎？"
+          }
+        }
+      }
+    },
+    "Removes both audio files and their transcriptions from history": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同時從歷史記錄移除音訊檔及其轉錄內容"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代"
+          }
+        }
+      }
+    },
+    "Replace All": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部取代"
+          }
+        }
+      }
+    },
+    "Replace every match (⌘Z undoes it in one step)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代所有符合項目（⌘Z 可一次還原）"
+          }
+        }
+      }
+    },
+    "Replace this match": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代這個符合項目"
+          }
+        }
+      }
+    },
+    "Replace with": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取代為"
+          }
+        }
+      }
+    },
+    "Replace your edited translation?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要取代你編輯過的翻譯嗎？"
+          }
+        }
+      }
+    },
+    "Required Permissions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "必要權限"
+          }
+        }
+      }
+    },
+    "Required for audio recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音時需要"
+          }
+        }
+      }
+    },
+    "Resume": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續"
+          }
+        }
+      }
+    },
+    "Retranslate": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新翻譯"
+          }
+        }
+      }
+    },
+    "Retry": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重試"
+          }
+        }
+      }
+    },
+    "Right ⇧ Shift": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⇧ Shift"
+          }
+        }
+      }
+    },
+    "Right ⌃ Control": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⌃ Control"
+          }
+        }
+      }
+    },
+    "Right ⌘ Command": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⌘ Command"
+          }
+        }
+      }
+    },
+    "Right ⌥": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⌥"
+          }
+        }
+      }
+    },
+    "Right ⌥ Option": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⌥ Option"
+          }
+        }
+      }
+    },
+    "Right ⌥ needs Input Monitoring permission. Only modifier keys are read.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右側 ⌥ 需要「輸入監控」權限，只會讀取修飾鍵。"
+          }
+        }
+      }
+    },
+    "Romanian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "羅馬尼亞文"
+          }
+        }
+      }
+    },
+    "Russian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "俄文"
+          }
+        }
+      }
+    },
+    "Save transcriptions as notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將轉錄結果存成筆記"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存"
+          }
+        }
+      }
+    },
+    "Saved to history and the Markdown note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存到歷史記錄和 Markdown 筆記"
+          }
+        }
+      }
+    },
+    "Saving…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存中…"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋"
+          }
+        }
+      }
+    },
+    "Search Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋筆記"
+          }
+        }
+      }
+    },
+    "Search notes, transcripts and translations": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜尋筆記、逐字稿和翻譯"
+          }
+        }
+      }
+    },
+    "Select": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全選"
+          }
+        }
+      }
+    },
+    "Select microphone": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇麥克風"
+          }
+        }
+      }
+    },
+    "Select notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選取筆記"
+          }
+        }
+      }
+    },
+    "Select notes to delete": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選取要刪除的筆記"
+          }
+        }
+      }
+    },
+    "Serif": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "襯線"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Settings...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定…"
+          }
+        }
+      }
+    },
+    "Shortcut": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷鍵"
+          }
+        }
+      }
+    },
+    "Shortcuts": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷鍵"
+          }
+        }
+      }
+    },
+    "Show Markdown File in Finder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中顯示 Markdown 檔"
+          }
+        }
+      }
+    },
+    "Show Mini Recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示迷你錄音器"
+          }
+        }
+      }
+    },
+    "Show My Notes": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示我的筆記"
+          }
+        }
+      }
+    },
+    "Show Note in Finder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中顯示筆記"
+          }
+        }
+      }
+    },
+    "Show Replace": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示取代"
+          }
+        }
+      }
+    },
+    "Show Timestamps": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示時間戳記"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Finder 中顯示"
+          }
+        }
+      }
+    },
+    "Show less": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示較少"
+          }
+        }
+      }
+    },
+    "Show mini recorder while recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音時顯示迷你錄音器"
+          }
+        }
+      }
+    },
+    "Show more": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示更多"
+          }
+        }
+      }
+    },
+    "Show replace (⌥⌘F)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示取代（⌥⌘F）"
+          }
+        }
+      }
+    },
+    "Show the mini recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示迷你錄音器"
+          }
+        }
+      }
+    },
+    "Shows the mini recorder from any app. Change it in Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在任何 App 中顯示迷你錄音器。可在「設定」中更改。"
+          }
+        }
+      }
+    },
+    "Side by Side": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對照"
+          }
+        }
+      }
+    },
+    "Single Modifier Key": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單一修飾鍵"
+          }
+        }
+      }
+    },
+    "Skip the double-Esc confirmation for recordings longer than 10 seconds": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超過 10 秒的錄音取消時，不需再按一次 Esc 確認"
+          }
+        }
+      }
+    },
+    "Slovak": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斯洛伐克文"
+          }
+        }
+      }
+    },
+    "Slovenian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斯洛維尼亞文"
+          }
+        }
+      }
+    },
+    "Smaller": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "縮小"
+          }
+        }
+      }
+    },
+    "Smallest download; may skip English parts in long recordings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載檔案最小；長錄音中可能漏掉英文部分"
+          }
+        }
+      }
+    },
+    "Source file not found": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到來源檔案"
+          }
+        }
+      }
+    },
+    "Space used by the models LiteScribe downloaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "LiteScribe 下載的模型所佔用的空間"
+          }
+        }
+      }
+    },
+    "Spanish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "西班牙文"
+          }
+        }
+      }
+    },
+    "Speech Model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音模型"
+          }
+        }
+      }
+    },
+    "Speech Recognition Engine": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識引擎"
+          }
+        }
+      }
+    },
+    "Start Using LiteScribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始使用 LiteScribe"
+          }
+        }
+      }
+    },
+    "Start hidden in menu bar": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動時隱藏在選單列"
+          }
+        }
+      }
+    },
+    "Start recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始錄音"
+          }
+        }
+      }
+    },
+    "Start recording (Space)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始錄音（空白鍵）"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$lld 步，共 %2$lld 步"
+          }
+        }
+      }
+    },
+    "Stop and Save Recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止並儲存錄音"
+          }
+        }
+      }
+    },
+    "Stop and save": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止並儲存"
+          }
+        }
+      }
+    },
+    "Stop and save (Space)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止並儲存（空白鍵）"
+          }
+        }
+      }
+    },
+    "Stop and transcribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止並轉錄"
+          }
+        }
+      }
+    },
+    "Stop recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止錄音"
+          }
+        }
+      }
+    },
+    "Storage": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "儲存位置"
+          }
+        }
+      }
+    },
+    "Stored in %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存放於 %@"
+          }
+        }
+      }
+    },
+    "Suppress Blank Audio": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "略過空白音訊"
+          }
+        }
+      }
+    },
+    "Swedish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瑞典文"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統"
+          }
+        }
+      }
+    },
+    "Target language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標語言"
+          }
+        }
+      }
+    },
+    "Temperature": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溫度"
+          }
+        }
+      }
+    },
+    "Temperature:": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溫度："
+          }
+        }
+      }
+    },
+    "Text": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字"
+          }
+        }
+      }
+    },
+    "The audio couldn't be converted for transcription.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法轉換這段音訊來轉錄。"
+          }
+        }
+      }
+    },
+    "The audio file for this recording was not found.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到這段錄音的音訊檔。"
+          }
+        }
+      }
+    },
+    "The download didn't finish. Check your internet connection and try again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載沒有完成。請檢查網路連線後再試一次。"
+          }
+        }
+      }
+    },
+    "The microphone delivered only silence. Check System Settings → Privacy & Security → Microphone for LiteScribe, and the selected input device.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風只收到靜音。請到「系統設定」→「隱私權與安全性」→「麥克風」確認已允許 LiteScribe，並檢查所選的輸入裝置。"
+          }
+        }
+      }
+    },
+    "The microphone did not start": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風沒有啟動"
+          }
+        }
+      }
+    },
+    "The new interface language is used after LiteScribe relaunches.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新開啟 LiteScribe 後才會套用新的介面語言。"
+          }
+        }
+      }
+    },
+    "The recording could not be saved": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音無法儲存"
+          }
+        }
+      }
+    },
+    "The recording could not continue": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音無法繼續"
+          }
+        }
+      }
+    },
+    "The speech model could not be loaded": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音模型無法載入"
+          }
+        }
+      }
+    },
+    "The speech model couldn't process this audio.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音模型無法處理這段音訊。"
+          }
+        }
+      }
+    },
+    "The speech model isn't ready yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音模型還沒準備好。"
+          }
+        }
+      }
+    },
+    "The transcript is read-only while it is being transcribed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉寫期間逐字稿為唯讀"
+          }
+        }
+      }
+    },
+    "The transcript was corrected by hand": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字稿已手動修正"
+          }
+        }
+      }
+    },
+    "Their recordings are deleted and their Markdown files are moved to the Trash. You can undo right after.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音會被刪除，Markdown 檔會移到垃圾桶。刪除後可以馬上復原。"
+          }
+        }
+      }
+    },
+    "There is no transcript to translate yet.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還沒有逐字稿可以翻譯。"
+          }
+        }
+      }
+    },
+    "They're transcribed right on this Mac.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直接在這台 Mac 上轉成文字。"
+          }
+        }
+      }
+    },
+    "This is the model in use. LiteScribe will switch to %@.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是目前使用中的模型，LiteScribe 會改用「%@」。"
+          }
+        }
+      }
+    },
+    "This is your only downloaded model. You won't be able to transcribe until you download another one.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是你唯一下載的模型。刪除後要再下載一個模型才能轉錄。"
+          }
+        }
+      }
+    },
+    "This mode requires Accessibility permission so the button can be detected globally and used only as a recording trigger. Only the selected mouse button is intercepted — no other clicks or keystrokes are captured.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此模式需要「輔助使用」權限，才能在全系統偵測該按鍵並只把它當作錄音觸發鍵。只會攔截所選的滑鼠按鍵，不會擷取其他點按或按鍵。"
+          }
+        }
+      }
+    },
+    "This mode requires Input Monitoring permission. macOS requires this to detect single modifier key presses globally. Only modifier key events (⌘, ⌥, ⇧, ⌃, Fn) are monitored — no regular keystrokes are captured.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此模式需要「輸入監控」權限，macOS 需要它才能在全系統偵測單一修飾鍵。只會監控修飾鍵事件（⌘、⌥、⇧、⌃、Fn），不會擷取一般按鍵。"
+          }
+        }
+      }
+    },
+    "This model is outside LiteScribe's models folder, so LiteScribe won't delete it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個模型不在 LiteScribe 的模型資料夾裡，所以 LiteScribe 不會刪除它。"
+          }
+        }
+      }
+    },
+    "This note was imported from a text file and has no audio.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則筆記是從文字檔匯入的，沒有音訊。"
+          }
+        }
+      }
+    },
+    "This recording could not be transcribed. Use Transcribe Again in the ⋯ menu.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這段錄音無法轉錄。請用 ⋯ 選單中的「重新轉錄」。"
+          }
+        }
+      }
+    },
+    "This replaces your corrected transcript. Your notes and translation are kept.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這會取代你修正過的逐字稿，你的筆記和翻譯會保留。"
+          }
+        }
+      }
+    },
+    "Threshold for detecting speech vs. silence": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判斷語音或靜音的門檻"
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標題"
+          }
+        }
+      }
+    },
+    "To": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標語言"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Transcribe Again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄"
+          }
+        }
+      }
+    },
+    "Transcribe again?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要重新轉錄嗎？"
+          }
+        }
+      }
+    },
+    "Transcribe this recording again?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要重新轉錄這段錄音嗎？"
+          }
+        }
+      }
+    },
+    "Transcribe with this model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用這個模型轉錄"
+          }
+        }
+      }
+    },
+    "Transcribing %lld%%": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄中 %lld%%"
+          }
+        }
+      }
+    },
+    "Transcribing again updates the same note. Deleting a recording from history keeps its note.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄會更新同一份筆記；從歷史記錄刪除錄音時，筆記會保留。"
+          }
+        }
+      }
+    },
+    "Transcribing in the background": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在背景轉錄"
+          }
+        }
+      }
+    },
+    "Transcribing...": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄中…"
+          }
+        }
+      }
+    },
+    "Transcribing… %lld%%": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄中⋯ %lld%%"
+          }
+        }
+      }
+    },
+    "Transcribing… the transcript can be edited when it finishes. Your notes can be edited now.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄中…完成後才能編輯逐字稿，筆記現在就可以編輯。"
+          }
+        }
+      }
+    },
+    "Transcript": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字稿"
+          }
+        }
+      }
+    },
+    "Transcript edited by hand": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字稿已手動編輯"
+          }
+        }
+      }
+    },
+    "Transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄"
+          }
+        }
+      }
+    },
+    "Transcription Language": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄語言"
+          }
+        }
+      }
+    },
+    "Transcription failed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄失敗"
+          }
+        }
+      }
+    },
+    "Transcription queue stopped": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄佇列已停止"
+          }
+        }
+      }
+    },
+    "Transcription runs on this Mac. Switch models at any time, and delete the ones you no longer need to free up space.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉錄完全在這台 Mac 上進行。你可以隨時切換模型，也可以刪除不再需要的模型來釋放空間。"
+          }
+        }
+      }
+    },
+    "Translate": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯"
+          }
+        }
+      }
+    },
+    "Translate Again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新翻譯"
+          }
+        }
+      }
+    },
+    "Translate into": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯成"
+          }
+        }
+      }
+    },
+    "Translate the transcript again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新翻譯逐字稿"
+          }
+        }
+      }
+    },
+    "Translate this note": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯這則筆記"
+          }
+        }
+      }
+    },
+    "Translating on this Mac…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在這台 Mac 上翻譯…"
+          }
+        }
+      }
+    },
+    "Translating… %lld%%": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯中… %lld%%"
+          }
+        }
+      }
+    },
+    "Translation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯"
+          }
+        }
+      }
+    },
+    "Translation (%@)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯（%@）"
+          }
+        }
+      }
+    },
+    "Translation Options": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯選項"
+          }
+        }
+      }
+    },
+    "Translation failed: %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯失敗：%@"
+          }
+        }
+      }
+    },
+    "Translation failed: %@. If the transcript mixes languages, choose its main language in “From”.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯失敗：%@。如果逐字稿混用多種語言，請在「來源語言」選擇主要語言。"
+          }
+        }
+      }
+    },
+    "Translation needs macOS 15 or later.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯功能需要 macOS 15 或以上版本。"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試一次"
+          }
+        }
+      }
+    },
+    "Try different search terms": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試試其他關鍵字"
+          }
+        }
+      }
+    },
+    "Try other words.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試試其他關鍵字。"
+          }
+        }
+      }
+    },
+    "Turkish": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "土耳其文"
+          }
+        }
+      }
+    },
+    "Turn On": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
+          }
+        }
+      }
+    },
+    "Turn on LiteScribe in System Settings, then come back here.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「系統設定」中開啟 LiteScribe，再回到這裡。"
+          }
+        }
+      }
+    },
+    "Ukrainian": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "烏克蘭文"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復原"
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        }
+      }
+    },
+    "Use Asian Autocorrect": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中日韓文自動校正"
+          }
+        }
+      }
+    },
+    "Use Beam Search": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用 Beam Search"
+          }
+        }
+      }
+    },
+    "Use Default": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用預設值"
+          }
+        }
+      }
+    },
+    "Use Folder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用此資料夾"
+          }
+        }
+      }
+    },
+    "Very low disk space for downloading models (less than 10 GB free). Please free up some space and try again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁碟空間不足，無法下載模型（可用空間少於 10 GB）。請清出一些空間後再試一次。"
+          }
+        }
+      }
+    },
+    "View on Hugging Face": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Hugging Face 上查看"
+          }
+        }
+      }
+    },
+    "Waiting to transcribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待轉錄"
+          }
+        }
+      }
+    },
+    "Waiting to transcribe…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待轉錄⋯"
+          }
+        }
+      }
+    },
+    "Welcome to": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歡迎使用"
+          }
+        }
+      }
+    },
+    "What was recorded before the pause is saved and being transcribed.\n%@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫停前錄到的內容已儲存，正在轉錄。\n%@"
+          }
+        }
+      }
+    },
+    "Whisper": {
+      "shouldTranslate": false
+    },
+    "Whisper Model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper 模型"
+          }
+        }
+      }
+    },
+    "Whisper model added by hand": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動加入的 Whisper 模型"
+          }
+        }
+      }
+    },
+    "Whisper models": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper 模型"
+          }
+        }
+      }
+    },
+    "Whisper writes Mandarin mostly in Simplified characters; this converts the result.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whisper 輸出的中文多為簡體字，此設定會轉換結果。"
+          }
+        }
+      }
+    },
+    "Windows": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視窗"
+          }
+        }
+      }
+    },
+    "Yesterday": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昨天"
+          }
+        }
+      }
+    },
+    "You can change it anytime in Settings.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨時可以在「設定」中更改。"
+          }
+        }
+      }
+    },
+    "You can change this later in Settings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之後可以在「設定」中更改"
+          }
+        }
+      }
+    },
+    "You can download it again at any time.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之後隨時可以再下載。"
+          }
+        }
+      }
+    },
+    "You can write your notes meanwhile.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這段時間可以先寫筆記。"
+          }
+        }
+      }
+    },
+    "Your changes to the translation will be replaced.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你對翻譯所做的修改將被取代。"
+          }
+        }
+      }
+    },
+    "Your corrections to the transcript will be replaced. Your notes and translation are kept.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你對逐字稿的修正會被取代。你的筆記和翻譯會保留。"
+          }
+        }
+      }
+    },
+    "Your own notes, key points or questions about this recording. They are saved in the Markdown note under “My Notes” and kept when you transcribe again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寫下這段錄音的筆記、重點或問題。它們會存在 Markdown 筆記的「我的筆記」段落，重新轉錄時也會保留。"
+          }
+        }
+      }
+    },
+    "anywhere": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷鍵"
+          }
+        }
+      }
+    },
+    "day": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天"
+          }
+        }
+      }
+    },
+    "days": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天"
+          }
+        }
+      }
+    },
+    "its transcription": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其轉錄內容"
+          }
+        }
+      }
+    },
+    "macOS audio is not responding. Try again; if it keeps happening, restart your Mac.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 的音訊沒有回應。請再試一次；如果一直發生，請重新開機。"
+          }
+        }
+      }
+    },
+    "macOS audio stopped responding. Restart your Mac to make recording work again.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 的音訊停止回應。請重新開機，錄音才能恢復正常。"
+          }
+        }
+      }
+    },
+    "recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "段錄音"
+          }
+        }
+      }
+    },
+    "recordings": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "段錄音"
+          }
+        }
+      }
+    },
+    "their transcriptions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其轉錄內容"
+          }
+        }
+      }
+    },
+    "to show mini recorder": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可顯示迷你錄音器"
+          }
+        }
+      }
+    },
+    "to start or stop recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即可開始或停止錄音"
+          }
+        }
+      }
+    },
+    "·": {
+      "shouldTranslate": false
+    },
+    "· Click to stop and transcribe": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "· 按一下停止並轉錄"
+          }
+        }
+      }
+    },
+    "⚠️ Single modifier key mode requires Input Monitoring permission (macOS needs it to detect modifier keys globally). Only modifier key events are monitored — no regular keystrokes.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 單一修飾鍵模式需要「輸入監控」權限（macOS 需要它才能在全系統偵測修飾鍵）。只會監控修飾鍵事件，不會記錄一般按鍵。"
+          }
+        }
+      }
+    },
+    "⚠️ This mode requires Accessibility permission so the button can be detected globally and used only as a recording trigger. Only the selected mouse button is intercepted — no other clicks or keystrokes are captured.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 此模式需要「輔助使用」權限，才能在全系統偵測該按鍵並只把它當作錄音觸發鍵。只會攔截所選的滑鼠按鍵，不會擷取其他點按或按鍵。"
+          }
+        }
+      }
+    },
+    "⚠️ This mode requires Input Monitoring permission. macOS requires this to detect single modifier key presses globally. Only modifier key events (⌘, ⌥, ⇧, ⌃, Fn) are monitored — no regular keystrokes are captured.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ 此模式需要「輸入監控」權限，macOS 需要它才能在全系統偵測單一修飾鍵。只會監控修飾鍵事件（⌘、⌥、⇧、⌃、Fn），不會擷取一般按鍵。"
+          }
+        }
+      }
+    },
+    "简体中文 (Simplified)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "简体中文"
+          }
+        }
+      }
+    },
+    "繁體中文 (Traditional)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繁體中文"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

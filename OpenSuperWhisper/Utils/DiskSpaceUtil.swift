@@ -2,7 +2,7 @@ import Foundation
 
 struct DiskSpaceError: LocalizedError {
     var errorDescription: String? {
-        "Very low disk space for downloading models (less than 10 GB free). Please free up some space and try again."
+        String(localized: "Very low disk space for downloading models (less than 10 GB free). Please free up some space and try again.")
     }
 }
 

@@ -8,8 +8,8 @@ import KeyboardShortcuts
 import SwiftUI
 
 extension KeyboardShortcuts.Name {
-    static let toggleRecord = Self("toggleRecord", initial: .init(.backtick, modifiers: .option))
-    static let escape = Self("escape", initial: .init(.escape))
+    static let toggleRecord = Self("toggleRecord", default: .init(.backtick, modifiers: .option))
+    static let escape = Self("escape", default: .init(.escape))
 }
 
 @MainActor
@@ -140,30 +140,11 @@ class ShortcutManager {
         }
     }
     
+    /// LiteScribe: the hotkey belongs to the mini recorder. The first press
+    /// opens it without recording; the next press records; a press while
+    /// recording stops and saves. Hold-to-record (Settings) records while held.
     private func handleKeyDown() {
-        holdWorkItem?.cancel()
-        holdMode = false
-        
-        let session = RecordingSessionController.shared
-        if session.hasSession {
-            session.requestStop()
-            return
-        }
-        guard activeVm == nil else { return }
-        let vm = IndicatorWindowManager.shared.prepare()
-        activeVm = vm
-        vm.startRecording()
-        let cursorPosition = FocusUtils.getCurrentCursorPosition()
-        Task { @MainActor in
-            let anchorPoint = await Self.resolveAnchorPoint(timeoutNanoseconds: 150_000_000)
-            let point = FocusUtils.chooseIndicatorPoint(resolvedInputAnchor: anchorPoint, cursorPosition: cursorPosition)
-            IndicatorWindowManager.shared.presentWindow(for: vm, nearPoint: point)
-        }
-        if AppPreferences.shared.holdToRecord && session.isCapturing {
-            let workItem = DispatchWorkItem { [weak self] in self?.holdMode = true }
-            holdWorkItem = workItem
-            DispatchQueue.main.asyncAfter(deadline: .now() + holdThreshold, execute: workItem)
-        }
+        MiniRecorder.shared.hotkeyDown()
     }
 
     /// Resolves the input anchor without letting a slow focused app delay the
@@ -198,16 +179,6 @@ class ShortcutManager {
     }
     
     private func handleKeyUp() {
-        holdWorkItem?.cancel()
-        holdWorkItem = nil
-        
-        let holdToRecordEnabled = AppPreferences.shared.holdToRecord
-        
-        Task { @MainActor in
-            if holdToRecordEnabled && self.holdMode && self.activeVm != nil {
-                IndicatorWindowManager.shared.stopRecording()
-            }
-            self.holdMode = false
-        }
+        MiniRecorder.shared.hotkeyUp()
     }
 }
