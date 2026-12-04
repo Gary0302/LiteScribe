@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiteScribe — lectures and voice notes, transcribed on your Mac</title>
+<meta name="description" content="Record lectures and voice notes and transcribe them on your Mac with Whisper. Tuned for mixed Mandarin and English with Traditional Chinese output. Free and open source for Apple Silicon.">
+<meta name="keywords" content="LiteScribe, Mac transcription, Whisper, on-device transcription, lecture notes, 語音轉文字, 逐字稿, 課堂錄音, 中英夾雜, 繁體中文">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://litescribe.garyyang.in/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LiteScribe">
+<meta property="og:url" content="https://litescribe.garyyang.in/">
+<meta property="og:title" content="LiteScribe — lectures and voice notes, transcribed on your Mac">
+<meta property="og:description" content="On-device Whisper transcription in a calm, Notion-like notes app. Tuned for mixed Mandarin and English. Free and open source.">
+<meta property="og:image" content="https://litescribe.garyyang.in/assets/main.png">
+<meta property="og:image:alt" content="LiteScribe’s main window with a list of notes and an open transcript">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LiteScribe — lectures and voice notes, transcribed on your Mac">
+<meta name="twitter:description" content="On-device Whisper transcription in a calm, Notion-like notes app. Tuned for mixed Mandarin and English. Free and open source.">
+<meta name="twitter:image" content="https://litescribe.garyyang.in/assets/main.png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "LiteScribe",
+  "alternateName": ["LiteScribe 語音轉文字筆記"],
+  "url": "https://litescribe.garyyang.in/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LiteScribe",
+  "alternateName": "LiteScribe 語音轉文字筆記",
+  "description": "Record lectures and voice notes and transcribe them on your Mac with Whisper, tuned for mixed Mandarin and English with Traditional Chinese output. 在 Mac 上錄音，並在本機用 Whisper 轉成文字。",
+  "operatingSystem": "macOS 14",
+  "processorRequirements": "Apple Silicon",
+  "applicationCategory": "UtilitiesApplication",
+  "url": "https://litescribe.garyyang.in/",
+  "downloadUrl": "https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg",
+  "softwareVersion": "1.0.0",
+  "image": "https://litescribe.garyyang.in/icon.png",
+  "screenshot": "https://litescribe.garyyang.in/assets/main.png",
+  "inLanguage": ["en", "zh-Hant"],
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "author": { "@type": "Person", "name": "Gary Yang", "url": "https://garyyang.in/" },
+  "sameAs": "https://github.com/Gary0302/LiteScribe",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script>
+  // Pick the language before first paint: ?lang= overrides, then the saved choice, then English.
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang"), saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    var lang = q ? (/^zh/i.test(q) ? "zh-Hant" : "en") : (saved === "zh-Hant" ? "zh-Hant" : "en");
+    document.documentElement.lang = lang;
+  })();
+</script>
+<style>
+  :root {
+    --ink: #1E293B; --ink-2: #334155; --muted: #475569; --faint: #64748B;
+    --bg: #FFFFFF; --surface: #F8FAFC; --surface-2: #F1F5F9; --line: #E2E8F0; --line-2: #CBD5E1;
+    --accent: #2563EB; --accent-hover: #1D4ED8; --accent-soft: #EFF6FF; --accent-line: #BFDBFE;
+    --radius: 14px; --radius-lg: 22px;
+    --wide: 1160px; --narrow: 760px;
+    --pad: 20px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang TC", "Noto Sans TC",
+            "Microsoft JhengHei", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (min-width: 768px) { :root { --pad: 32px; } }
+  @media (min-width: 1024px) { :root { --pad: 40px; } }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font);
+    font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  @media (min-width: 768px) { body { font-size: 17px; } }
+  img, svg { display: block; max-width: 100%; }
+  h1, h2, h3, .tagline, .sub, .lede { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  img { height: auto; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent-hover); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  code, kbd { font-family: var(--mono); font-size: .9em; }
+  kbd {
+    padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px;
+    background: var(--surface); color: var(--ink-2); white-space: nowrap;
+  }
+  p code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); }
+
+  /* Language: both languages are in the page; show one. */
+  html[lang="zh-Hant"] [data-en], html:not([lang="zh-Hant"]) [data-zh] { display: none !important; }
+  html[lang="zh-Hant"] body { letter-spacing: .01em; }
+
+  .skip {
+    position: absolute; left: 12px; top: -48px; z-index: 50; padding: 10px 14px; border-radius: 10px;
+    background: var(--ink); color: #fff; text-decoration: none;
+  }
+  .skip:focus { top: 12px; color: #fff; }
+
+  .wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+  .wrap.narrow { max-width: calc(var(--narrow) + 2 * var(--pad)); }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255, 255, 255, .88); border-bottom: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+  }
+  .topbar .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; min-height: 44px; }
+  .brand:hover { color: var(--ink); }
+  .brand img { width: 30px; height: 30px; }
+  .links { display: none; gap: 4px; margin-left: 20px; }
+  .links a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px;
+    color: var(--muted); text-decoration: none; font-size: 15px; transition: color .15s ease, background-color .15s ease;
+  }
+  .links a:hover { color: var(--ink); background: var(--surface-2); }
+  .spacer { flex: 1; }
+  .lang { display: inline-flex; padding: 0; gap: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .lang button {
+    min-height: 44px; min-width: 48px; padding: 0 14px; border: 0; border-radius: 11px; background: transparent;
+    color: var(--muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+  }
+  .lang button:hover { color: var(--ink); }
+  .lang button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 0 0 1px var(--line); }
+  .topbar .btn { display: none; }
+  @media (min-width: 640px) { .topbar .btn { display: inline-flex; } }
+  @media (min-width: 960px) { .links { display: flex; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--line-2);
+    background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover { color: var(--ink); background: var(--surface); border-color: var(--faint); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(37, 99, 235, .25), 0 6px 16px -6px rgba(37, 99, 235, .45); }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+  .btn.small { min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 10px; }
+  .btn.small svg { width: 17px; height: 17px; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 56px 0 40px; }
+  @media (min-width: 768px) { .hero { padding: 88px 0 56px; } }
+  .hero-icon { width: 152px; height: 152px; margin: 0 auto 8px; }
+  @media (min-width: 768px) { .hero-icon { width: 176px; height: 176px; } }
+  h1 { margin: 0; font-size: clamp(44px, 8vw, 72px); line-height: 1.04; letter-spacing: -.035em; font-weight: 700; }
+  .tagline { margin: 16px auto 0; max-width: 680px; font-size: clamp(21px, 3.2vw, 28px); line-height: 1.35; letter-spacing: -.015em; font-weight: 500; color: var(--ink-2); }
+  .lede { margin: 18px auto 0; max-width: 600px; color: var(--muted); font-size: 17px; }
+  @media (min-width: 768px) { .lede { font-size: 18px; } }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+  .meta { margin: 18px 0 0; color: var(--faint); font-size: 14px; }
+  .meta a { color: var(--muted); }
+  @media (max-width: 479px) { .cta .btn { width: 100%; } }
+
+  /* Screenshot */
+  .stage { padding-bottom: 24px; }
+  .panel {
+    margin: 0; padding: clamp(10px, 2.6vw, 36px); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  }
+  .panel img { width: 100%; border-radius: 10px; }
+
+  /* Sections */
+  section.block { padding: 72px 0; }
+  @media (min-width: 768px) { section.block { padding: 104px 0; } }
+  section.block + section.block { border-top: 1px solid var(--line); }
+  .eyebrow { margin: 0 0 10px; color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
+  h2 { margin: 0; font-size: clamp(30px, 4.4vw, 42px); line-height: 1.15; letter-spacing: -.025em; font-weight: 700; }
+  .sub { margin: 14px 0 0; max-width: 620px; color: var(--muted); font-size: 18px; }
+  .head { margin-bottom: 44px; }
+  .head.center { text-align: center; }
+  .head.center .sub { margin-left: auto; margin-right: auto; }
+  h3 { margin: 0; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; font-weight: 600; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1200px) { .features { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+  .feature { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+  .feature p { margin: 8px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+  .ico {
+    display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 18px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line);
+  }
+  .ico svg { width: 22px; height: 22px; }
+  h3.with-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 500; vertical-align: 2px; letter-spacing: 0; }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: 1fr; gap: 28px 24px; margin-top: 72px; }
+  @media (min-width: 768px) { .gallery { grid-template-columns: repeat(2, 1fr); } .gallery .wide { grid-column: 1 / -1; } }
+  .gallery figure { margin: 0; }
+  .frame {
+    display: grid; place-items: center; aspect-ratio: 16 / 10; padding: clamp(8px, 1.6vw, 20px); overflow: hidden;
+    border: 1px solid var(--line); border-radius: 18px; background: var(--surface);
+  }
+  .gallery .wide .frame { aspect-ratio: 16 / 9; }
+  .frame picture { display: contents; }
+  .frame img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  figcaption { margin-top: 14px; }
+  figcaption p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* Install */
+  .install { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 960px) {
+    .card .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card .steps li + li { margin-top: 0; }
+  }
+  .card { min-width: 0; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
+  @media (max-width: 479px) { .card { padding: 22px 18px; } }
+  .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .card-head .ico { margin: 0; }
+  .card-head p { margin: 2px 0 0; color: var(--faint); font-size: 14px; }
+  .cmd { display: flex; flex-direction: column; gap: 10px; }
+  @media (min-width: 560px) { .cmd { flex-direction: row; align-items: stretch; } }
+  .cmd pre {
+    flex: 1; min-width: 0; margin: 0; padding: 14px 16px; overflow-x: auto; border-radius: 12px;
+    background: #0F172A; color: #E2E8F0; font: 14px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .cmd pre .dim { color: #94A3B8; user-select: none; }
+  .cmd .btn { min-height: 48px; }
+  .note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+  .steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { position: relative; padding-left: 40px; color: var(--ink-2); font-size: 16px; }
+  .steps li + li { margin-top: 14px; }
+  .steps li::before {
+    counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0;
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .launch { margin-top: 56px; }
+  .launch h3 { font-size: 20px; }
+  .launch > p { margin: 6px 0 0; color: var(--muted); }
+  .timeline { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: t; }
+  @media (min-width: 768px) { .timeline { grid-template-columns: repeat(3, 1fr); } }
+  .timeline li { padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .timeline li::before {
+    counter-increment: t; content: counter(t); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 14px;
+    border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+  }
+  .timeline p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* Privacy */
+  .privacy {
+    padding: clamp(28px, 5vw, 64px); border: 1px solid var(--line); border-radius: 28px;
+    background: linear-gradient(180deg, var(--surface) 0%, #fff 100%);
+  }
+  .privacy .shield { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 22px; border-radius: 18px; background: #fff; color: var(--accent); box-shadow: 0 0 0 1px var(--line), 0 8px 24px -12px rgba(15, 23, 42, .18); }
+  .privacy .shield svg { width: 30px; height: 30px; }
+  .points { display: grid; grid-template-columns: 1fr; gap: 24px; margin: 40px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .points { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+  .points li { padding-top: 20px; border-top: 1px solid var(--line); }
+  .points p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* FAQ */
+  .faq { border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 16px 4px;
+    font-size: 17px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; list-style: none; border-radius: 8px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--accent); }
+  .faq summary svg { width: 20px; height: 20px; flex: none; color: var(--faint); transition: transform .2s ease; }
+  .faq details[open] summary svg { transform: rotate(180deg); }
+  .faq .answer { padding: 0 4px 24px; color: var(--ink-2); }
+  .faq .answer p { margin: 0; }
+  .faq .answer p + p, .faq .answer p + .table, .faq .answer .table + p { margin-top: 12px; }
+  .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { background: var(--surface); color: var(--muted); font-weight: 600; font-size: 13px; }
+  tr + tr td, thead + tbody tr:first-child td { border-top: 1px solid var(--line); }
+  td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rec { color: var(--accent); font-weight: 600; }
+
+  /* Closing CTA + footer */
+  .closing { text-align: center; }
+  .closing .sub { margin-left: auto; margin-right: auto; }
+  .closing .cta { margin-top: 28px; }
+  footer { border-top: 1px solid var(--line); background: var(--surface); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 28px; padding-bottom: 28px; }
+  .fbrand { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+  .fbrand img { width: 26px; height: 26px; }
+  .fbrand a { color: var(--ink-2); }
+  .flinks { display: flex; flex-wrap: wrap; gap: 4px 4px; margin: 0; padding: 0; list-style: none; }
+  .flinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--muted); font-size: 14px; text-decoration: none; border-radius: 8px; }
+  .flinks a:hover { color: var(--ink); background: var(--surface-2); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<!-- Icons adapted from Lucide (lucide.dev, ISC License). -->
+<a class="skip" href="#main"><span data-en>Skip to content</span><span data-zh>跳到主要內容</span></a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="LiteScribe">
+      <img src="icon-192.png" width="30" height="30" alt="">
+      <span>LiteScribe</span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#features"><span data-en>Features</span><span data-zh>功能</span></a>
+      <a href="#install"><span data-en>Install</span><span data-zh>安裝</span></a>
+      <a href="#privacy"><span data-en>Privacy</span><span data-zh>隱私</span></a>
+      <a href="#faq"><span data-en>FAQ</span><span data-zh>常見問題</span></a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="lang" role="group" aria-label="Language / 語言">
+      <button type="button" data-set-lang="en" lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="zh-Hant" lang="zh-Hant" aria-pressed="false">繁體中文</button>
+    </div>
+    <a class="btn primary small" href="https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      <span data-en>Download</span><span data-zh>下載</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap" id="top">
+    <section class="hero" aria-labelledby="title">
+      <img class="hero-icon" src="icon.png" width="512" height="512" alt="LiteScribe app icon" data-alt-zh="LiteScribe App 圖示">
+      <h1 id="title">LiteScribe</h1>
+      <p class="tagline">
+        <span data-en>Lectures and voice notes, transcribed on your Mac.</span>
+        <span data-zh>課堂與語音筆記，在你的 Mac 上轉成文字。</span>
+      </p>
+      <p class="lede">
+        <span data-en>Record a class or a passing thought. Whisper turns it into text right on your Mac, and every recording becomes a calm, readable note. Tuned for lectures that mix Mandarin and English, with Traditional Chinese output.</span>
+        <span data-zh>錄下一堂課或一個念頭，Whisper 直接在你的 Mac 上把它轉成文字，每段錄音都成為一則安靜好讀的筆記。預設針對中英夾雜的課堂調校，輸出繁體中文。</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span data-en>Download for Mac</span><span data-zh>下載 Mac 版</span>
+        </a>
+        <a class="btn" href="https://github.com/Gary0302/LiteScribe">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+          <span data-en>View on GitHub</span><span data-zh>在 GitHub 查看</span>
+        </a>
+      </div>
+      <p class="meta">
+        <span data-en>Free and open source · Version 1.0.0 · macOS 14+ · Apple Silicon · <a href="#install">Install from Terminal</a></span>
+        <span data-zh>免費開源 · 版本 1.0.0 · macOS 14 以上 · Apple Silicon · <a href="#install">用終端機安裝</a></span>
+      </p>
+    </section>
+
+    <div class="stage">
+      <figure class="panel">
+        <picture>
+          <source srcset="assets/main.webp" type="image/webp">
+          <img src="assets/main.png" width="2400" height="1545" fetchpriority="high" decoding="async"
+               alt="LiteScribe’s main window: notes grouped by date on the left, an open transcript on the right"
+               data-alt-zh="LiteScribe 主視窗：左邊是依日期分組的筆記，右邊是打開的逐字稿">
+        </picture>
+      </figure>
+    </div>
+  </div>
+
+  <section class="block" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="head center">
+        <p class="eyebrow"><span data-en>Features</span><span data-zh>功能</span></p>
+        <h2 id="features-title"><span data-en>Everything a lecture note needs</span><span data-zh>課堂筆記需要的，都在這裡</span></h2>
+        <p class="sub">
+          <span data-en>Record, read, fix and translate in one quiet window. Nothing to sign up for, nothing uploaded.</span>
+          <span data-zh>錄音、閱讀、修正、翻譯，全在一個安靜的視窗裡。不用註冊，也不上傳任何東西。</span>
+        </p>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></div>
+          <h3><span data-en>Calm notes, readable pages</span><span data-zh>安靜的筆記，好讀的頁面</span></h3>
+          <p><span data-en>Notes live in a quiet, Notion-like window. Open one and it reads like a page: a centred column, adjustable text size and a word count.</span><span data-zh>筆記放在安靜、像 Notion 的視窗裡。打開一則就像讀一頁文章：置中的文字欄、可調整字級，底部顯示字數。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></div>
+          <h3><span data-en>Mini recorder</span><span data-zh>迷你錄音器</span></h3>
+          <p><span data-en>A small floating panel with a timer, a live level meter, pause and resume. Hide it any time; recording carries on.</span><span data-zh>小小的浮動面板，有計時、即時音量、暫停與繼續。隨時可以隱藏，錄音照常進行。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></div>
+          <h3><span data-en>Language auto-detect</span><span data-zh>自動偵測語言</span></h3>
+          <p><span data-en>Mandarin and English stay as spoken, even mid-sentence, with Traditional Chinese output. Other languages are transcribed as detected.</span><span data-zh>中文和英文照原樣保留，句中夾雜也沒問題，輸出繁體中文；其他語言照偵測結果轉錄。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M10 12H3"/><path d="M10 18H3"/><circle cx="17" cy="15" r="3"/><path d="m21 19-1.9-1.9"/></svg></div>
+          <h3><span data-en>Find &amp; Replace</span><span data-zh>尋找與取代</span></h3>
+          <p><span data-en><kbd>⌘F</kbd> and <kbd>⌥⌘F</kbd> with highlighted matches, an undoable Replace All, and one-click clean-ups for spacing and paragraphs.</span><span data-zh><kbd>⌘F</kbd>／<kbd>⌥⌘F</kbd> 標出所有符合處，「全部取代」可以復原，還有繁簡轉換、中英間距、分段等一鍵整理。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
+          <h3 class="with-tag"><span data-en>On-device translation</span><span data-zh>本機翻譯</span><span class="tag">macOS 15+</span></h3>
+          <p><span data-en>Apple’s built-in translation detects the language sentence by sentence, so mixed transcripts are translated in full. Includes a Side by Side view.</span><span data-zh>使用 macOS 內建翻譯，逐句偵測語言，中英夾雜的逐字稿也能完整翻譯，還有並排檢視。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></div>
+          <h3><span data-en>Edit mode with Undo</span><span data-zh>編輯模式，可以復原</span></h3>
+          <p><span data-en>Select notes the Apple way, then delete. Changed your mind? Undo from the toast. Markdown files only go to the Trash.</span><span data-zh>用 Apple 的方式勾選筆記再刪除。後悔了？在提示中按「復原」。Markdown 檔只會移到垃圾桶。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="m15 13-3 3-3-3"/></svg></div>
+          <h3><span data-en>Markdown export</span><span data-zh>Markdown 匯出</span></h3>
+          <p><span data-en>Every note is also a <code>.md</code> file in your notes folder (<code>~/Documents/LiteScribe</code>), ready for Obsidian, Bear or Typora.</span><span data-zh>每則筆記也會存成 <code>.md</code> 檔，放在筆記資料夾（<code>~/Documents/LiteScribe</code>），可以直接用 Obsidian、Bear、Typora 開啟。</span></p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v8"/><path d="m16 6-4 4-4-4"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 18h.01"/><path d="M10 18h.01"/></svg></div>
+          <h3><span data-en>Model manager</span><span data-zh>語音模型管理</span></h3>
+          <p><span data-en>Choose, download, switch and delete speech models in Settings, with the disk space each one uses.</span><span data-zh>在「設定」選擇、下載、切換和刪除語音模型，並顯示各自佔用的空間。</span></p>
+        </article>
+      </div>
+
+      <div class="gallery">
+        <figure>
+          <div class="frame"><picture>
+            <source srcset="assets/note.webp" type="image/webp">
+            <img src="assets/note.png" width="2400" height="1545" loading="lazy" decoding="async"
+                 alt="A note open as a clean reading page" data-alt-zh="打開的筆記，像一頁乾淨的文章">
+          </picture></div>
+          <figcaption>
+            <h3><span data-en>Made for reading</span><span data-zh>為閱讀而設計</span></h3>
+            <p><span data-en>A clean page with a centred column. Listen back at 0.75–1.5× while you fix the text.</span><span data-zh>置中的文字欄，乾淨好讀。修正文字時可以用 0.75–1.5 倍速邊聽邊改。</span></p>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="frame"><picture>
+            <source srcset="assets/translate.webp" type="image/webp">
+            <img src="assets/translate.png" width="2400" height="1545" loading="lazy" decoding="async"
+                 alt="A transcript and its translation side by side" data-alt-zh="逐字稿與翻譯並排顯示">
+          </picture></div>
+          <figcaption>
+            <h3><span data-en>Translation, side by side</span><span data-zh>翻譯與並排檢視</span></h3>
+            <p><span data-en>Read the original next to its translation. The translation is editable, too.</span><span data-zh>原文和翻譯並排閱讀，翻譯也可以直接編輯。</span></p>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="frame"><picture>
+            <source srcset="assets/recorder.webp" type="image/webp">
+            <img src="assets/recorder.png" width="780" height="212" loading="lazy" decoding="async"
+                 alt="The floating mini recorder with timer, level meter and pause button" data-alt-zh="浮動的迷你錄音器，有計時、音量和暫停按鈕">
+          </picture></div>
+          <figcaption>
+            <h3><span data-en>Always one shortcut away</span><span data-zh>一個快捷鍵就能錄</span></h3>
+            <p><span data-en>Press <kbd>⌥`</kbd> from anywhere to bring up the mini recorder. Opening it never starts recording on its own.</span><span data-zh>在任何地方按 <kbd>⌥`</kbd> 叫出迷你錄音器；打開它本身不會自動開始錄音。</span></p>
+          </figcaption>
+        </figure>
+        <figure>
+          <div class="frame"><picture>
+            <source srcset="assets/settings-models.webp" type="image/webp">
+            <img src="assets/settings-models.png" width="2400" height="1545" loading="lazy" decoding="async"
+                 alt="Settings, Speech Model: available models with their download sizes" data-alt-zh="設定的語音模型頁：可用模型與下載大小">
+          </picture></div>
+          <figcaption>
+            <h3><span data-en>Pick the model that fits</span><span data-zh>挑一個合適的模型</span></h3>
+            <p><span data-en>Whisper V3 Large is recommended for mixed lectures. Smaller models are a click away.</span><span data-zh>中英夾雜的課堂建議用 Whisper V3 Large，也可以一鍵換成較小的模型。</span></p>
+          </figcaption>
+        </figure>
+        <figure class="wide">
+          <div class="frame"><picture>
+            <source srcset="assets/dark.webp" type="image/webp">
+            <img src="assets/dark.png" width="2400" height="1545" loading="lazy" decoding="async"
+                 alt="LiteScribe in dark appearance" data-alt-zh="LiteScribe 的深色外觀">
+          </picture></div>
+          <figcaption>
+            <h3><span data-en>Light, dark or system</span><span data-zh>淺色、深色或跟隨系統</span></h3>
+            <p><span data-en>Light by default, with a dark appearance for late study sessions. The interface speaks English and Traditional Chinese.</span><span data-zh>預設淺色，熬夜讀書時可以切換深色。介面支援英文與繁體中文。</span></p>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow"><span data-en>Install</span><span data-zh>安裝</span></p>
+        <h2 id="install-title"><span data-en>Up and running in a minute</span><span data-zh>一分鐘就能開始用</span></h2>
+        <p class="sub">
+          <span data-en>Requires a Mac with Apple Silicon (M1 or later) and macOS 14 or later. Translation needs macOS 15.</span>
+          <span data-zh>需要 Apple Silicon（M1 以上）的 Mac 和 macOS 14 以上；翻譯功能需要 macOS 15。</span>
+        </p>
+      </div>
+
+      <div class="install">
+        <div class="card">
+          <div class="card-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg></div>
+            <div>
+              <h3><span data-en>Terminal</span><span data-zh>終端機</span></h3>
+              <p><span data-en>Recommended · no security prompt</span><span data-zh>推薦 · 不會跳出安全性警告</span></p>
+            </div>
+          </div>
+          <div class="cmd">
+            <pre tabindex="0" aria-label="Install command"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/Gary0302/LiteScribe/main/install.sh | zsh</code></pre>
+            <button type="button" class="btn" id="copy" aria-describedby="copy-status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span class="copy-label"><span data-en>Copy</span><span data-zh>複製</span></span>
+            </button>
+          </div>
+          <span id="copy-status" class="sr-only" aria-live="polite"></span>
+          <p class="note">
+            <span data-en>Paste it into Terminal. It downloads the latest release, installs LiteScribe in Applications and opens it. Run it again any time to update.</span>
+            <span data-zh>貼到「終端機」執行即可：會下載最新版、安裝到「應用程式」並自動開啟。之後想更新，再執行一次就好。</span>
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></div>
+            <div>
+              <h3><span data-en>Disk image</span><span data-zh>DMG 安裝檔</span></h3>
+              <p><span data-en>One extra step the first time</span><span data-zh>第一次開啟需要多一個步驟</span></p>
+            </div>
+          </div>
+          <ol class="steps" data-en>
+            <li>Download <a href="https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg"><b>LiteScribe.dmg</b></a> and drag LiteScribe into <b>Applications</b>.</li>
+            <li>Open it once. macOS blocks it because the app isn’t notarized by Apple.</li>
+            <li>Go to <b>System Settings → Privacy &amp; Security</b>, click <b>Open Anyway</b> and confirm.</li>
+          </ol>
+          <ol class="steps" data-zh>
+            <li>下載 <a href="https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg"><b>LiteScribe.dmg</b></a>，把 App 拖進「<b>應用程式</b>」。</li>
+            <li>先開啟一次。這個 App 沒有經過 Apple 公證，macOS 會阻擋。</li>
+            <li>到「<b>系統設定 → 隱私權與安全性</b>」按「<b>強制打開</b>」並確認。</li>
+          </ol>
+          <p class="note">
+            <span data-en>All versions and release notes: <a href="https://github.com/Gary0302/LiteScribe/releases/latest">GitHub Releases</a></span>
+            <span data-zh>所有版本與更新說明：<a href="https://github.com/Gary0302/LiteScribe/releases/latest">GitHub Releases</a></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="launch">
+        <h3><span data-en>First launch</span><span data-zh>第一次開啟</span></h3>
+        <p><span data-en>A short guide gets you ready to record.</span><span data-zh>簡短的引導，帶你準備好開始錄音。</span></p>
+        <ol class="timeline">
+          <li>
+            <h3><span data-en>A short guide</span><span data-zh>簡短引導</span></h3>
+            <p><span data-en>A few screens walk you through recording, notes and the shortcut.</span><span data-zh>幾個畫面帶你認識錄音、筆記和快捷鍵。</span></p>
+          </li>
+          <li>
+            <h3><span data-en>Allow the microphone</span><span data-zh>允許使用麥克風</span></h3>
+            <p><span data-en>LiteScribe needs it to record. Audio stays on this Mac.</span><span data-zh>錄音需要麥克風權限，聲音只會留在這台 Mac。</span></p>
+          </li>
+          <li>
+            <h3><span data-en>Download the speech model</span><span data-zh>下載語音模型</span></h3>
+            <p><span data-en>Choose <b>Whisper V3 Large</b> (1.6 GB). You download it once; after that everything works offline.</span><span data-zh>建議選 <b>Whisper V3 Large</b>（1.6 GB）。只需要下載一次，之後完全離線使用。</span></p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <div class="privacy">
+        <div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <p class="eyebrow"><span data-en>Privacy</span><span data-zh>隱私</span></p>
+        <h2 id="privacy-title"><span data-en>Everything stays on your Mac</span><span data-zh>一切都留在你的 Mac</span></h2>
+        <p class="sub">
+          <span data-en>Your recordings and transcripts never leave your computer. There’s no account, no sign-in and no analytics.</span>
+          <span data-zh>你的錄音和逐字稿都不會離開電腦。不需要帳號、不用登入，也沒有任何追蹤分析。</span>
+        </p>
+        <ul class="points">
+          <li>
+            <h3><span data-en>Transcribed locally</span><span data-zh>在本機轉錄</span></h3>
+            <p><span data-en>Whisper runs on your Mac’s Apple Silicon. Audio is never uploaded anywhere.</span><span data-zh>Whisper 在你 Mac 的 Apple Silicon 上執行，聲音不會上傳到任何地方。</span></p>
+          </li>
+          <li>
+            <h3><span data-en>Translated locally</span><span data-zh>在本機翻譯</span></h3>
+            <p><span data-en>Translation uses Apple’s on-device framework. macOS may download a language pack the first time you use a language.</span><span data-zh>翻譯使用 Apple 的本機框架；第一次使用某個語言時，macOS 可能會下載語言包。</span></p>
+          </li>
+          <li>
+            <h3><span data-en>Your files, your folder</span><span data-zh>你的檔案，你的資料夾</span></h3>
+            <p><span data-en>LiteScribe itself only downloads the speech model you pick. Notes are plain Markdown files in a folder you choose.</span><span data-zh>LiteScribe 本身只會下載你選的語音模型。筆記就是放在你指定資料夾裡的一般 Markdown 檔。</span></p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faq-title">
+    <div class="wrap narrow">
+      <div class="head">
+        <p class="eyebrow"><span data-en>FAQ</span><span data-zh>常見問題</span></p>
+        <h2 id="faq-title"><span data-en>Questions, answered</span><span data-zh>你可能想知道</span></h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>
+            <span><span data-en>macOS says LiteScribe can’t be opened. What do I do?</span><span data-zh>macOS 說無法打開 LiteScribe，怎麼辦？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>LiteScribe is free and isn’t notarized by Apple, so Gatekeeper blocks the first launch of an app installed from the DMG. Try to open LiteScribe once, then go to <b>System Settings → Privacy &amp; Security</b>, scroll down to <b>Security</b>, click <b>Open Anyway</b> and confirm. You only need to do this once.</p>
+            <p data-zh>LiteScribe 是免費 App，沒有經過 Apple 公證，所以從 DMG 安裝後第一次開啟時，Gatekeeper 會阻擋。先嘗試開啟一次，再到「<b>系統設定 → 隱私權與安全性</b>」，捲到「<b>安全性</b>」按「<b>強制打開</b>」並確認。只需要做一次。</p>
+            <p data-en>Installing with the <a href="#install">Terminal one-liner</a> skips this step entirely.</p>
+            <p data-zh>用<a href="#install">終端機一行指令</a>安裝則完全不會遇到這個步驟。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>How big is the speech model, and which one should I pick?</span><span data-zh>語音模型有多大？該選哪一個？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>Pick <b>Whisper V3 Large</b> (1.6 GB). In testing it kept English passages in long mixed recordings better than the smaller variants, at about the same speed on Apple Silicon (roughly 20× real time).</p>
+            <p data-zh>建議選 <b>Whisper V3 Large</b>（1.6 GB）。在實測中，它在長錄音裡保留英文段落的表現比小模型好，而且在 Apple Silicon 上速度差不多（約 20 倍速）。</p>
+            <div class="table" data-en>
+              <table>
+                <thead><tr><th scope="col">Model</th><th scope="col">Download</th><th scope="col">Good for</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="rec">Whisper V3 Large</span></td><td>1.6 GB</td><td>Recommended. Most accurate for lectures that mix Chinese and English</td></tr>
+                  <tr><td>Whisper Medium</td><td>874 MB</td><td>Balanced speed and accuracy</td></tr>
+                  <tr><td>Whisper Small</td><td>574 MB</td><td>Smallest download; may skip English parts in long recordings</td></tr>
+                  <tr><td>Parakeet v3 / v2</td><td>~480 MB</td><td>Fastest, but no Chinese</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table" data-zh>
+              <table>
+                <thead><tr><th scope="col">模型</th><th scope="col">下載大小</th><th scope="col">適合</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="rec">Whisper V3 Large</span></td><td>1.6 GB</td><td>推薦。中英夾雜的課堂最準確</td></tr>
+                  <tr><td>Whisper Medium</td><td>874 MB</td><td>速度與準確度平衡</td></tr>
+                  <tr><td>Whisper Small</td><td>574 MB</td><td>下載最小；長錄音中可能漏掉英文段落</td></tr>
+                  <tr><td>Parakeet v3 / v2</td><td>約 480 MB</td><td>最快，但不支援中文</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p data-en>You can download, switch or delete models any time in <b>Settings → Speech Model</b>, which also shows how much disk space each one uses.</p>
+            <p data-zh>隨時可以在「<b>設定 → 語音模型</b>」下載、切換或刪除模型，也會顯示各自佔用的空間。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>Does it work offline?</span><span data-zh>可以離線使用嗎？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>Yes. Once the speech model is downloaded, recording and transcription work without a connection. Translation works offline too, once macOS has downloaded the languages you use.</p>
+            <p data-zh>可以。語音模型下載完後，錄音和轉錄都不需要網路。翻譯在 macOS 下載好你用到的語言之後，也能離線使用。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>Which Macs and macOS versions are supported?</span><span data-zh>支援哪些 Mac 和 macOS 版本？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>A Mac with Apple Silicon (M1 or later) running macOS 14 Sonoma or later. Translation needs macOS 15 Sequoia; everything else works on macOS 14. Intel Macs aren’t supported.</p>
+            <p data-zh>搭載 Apple Silicon（M1 以上）、執行 macOS 14 Sonoma 以上的 Mac。翻譯功能需要 macOS 15 Sequoia，其他功能在 macOS 14 都能用。不支援 Intel Mac。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>Can I import recordings I already have?</span><span data-zh>可以匯入現有的錄音嗎？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>Yes. Import audio files (mp3, m4a, wav and more), <code>.txt</code> transcripts or whole folders with <kbd>⌘O</kbd> or drag and drop. An audio file and a <code>.txt</code> with the same name become one note.</p>
+            <p data-zh>可以。用 <kbd>⌘O</kbd> 或直接拖進來，就能匯入音檔（mp3、m4a、wav 等）、<code>.txt</code> 逐字稿或整個資料夾。同名的音檔和 <code>.txt</code> 會合併成一則筆記。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>Where are my notes stored?</span><span data-zh>筆記存在哪裡？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>In LiteScribe’s library on your Mac, and as Markdown files in your notes folder (default <code>~/Documents/LiteScribe</code>). LiteScribe is the source of truth: edits made directly to a <code>.md</code> file aren’t read back, and are overwritten the next time you edit or re-transcribe that note in the app.</p>
+            <p data-zh>存在你 Mac 上的 LiteScribe 資料庫，同時也存成 Markdown 檔，放在筆記資料夾（預設 <code>~/Documents/LiteScribe</code>）。筆記內容以 LiteScribe 為準：直接修改 <code>.md</code> 檔不會被讀回，下次在 App 裡編輯或重新轉錄該筆記時會被覆蓋。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>How do I update?</span><span data-zh>怎麼更新？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>Run the Terminal one-liner again, or download the latest DMG and replace the app. Your notes and downloaded models are kept.</p>
+            <p data-zh>再執行一次終端機指令，或下載最新的 DMG 取代舊的 App。筆記和已下載的模型都會保留。</p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            <span><span data-en>Is it really free?</span><span data-zh>真的免費嗎？</span></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="answer">
+            <p data-en>Yes. LiteScribe is free and open source under the MIT license. The source code is on <a href="https://github.com/Gary0302/LiteScribe">GitHub</a>.</p>
+            <p data-zh>是的。LiteScribe 免費且開源，採用 MIT 授權，原始碼公開在 <a href="https://github.com/Gary0302/LiteScribe">GitHub</a>。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block closing" aria-labelledby="closing-title">
+    <div class="wrap narrow">
+      <h2 id="closing-title"><span data-en>Your next lecture, already in writing</span><span data-zh>下一堂課，直接變成文字</span></h2>
+      <p class="sub">
+        <span data-en>Free for Apple Silicon Macs on macOS 14 or later.</span>
+        <span data-zh>免費，支援 macOS 14 以上的 Apple Silicon Mac。</span>
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Gary0302/LiteScribe/releases/latest/download/LiteScribe.dmg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span data-en>Download for Mac</span><span data-zh>下載 Mac 版</span>
+        </a>
+        <a class="btn" href="#install"><span data-en>Install from Terminal</span><span data-zh>用終端機安裝</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">
+      <img src="icon-192.png" width="26" height="26" alt="">
+      <span><span data-en>LiteScribe by <a href="https://garyyang.in/">Gary Yang</a> · MIT License</span><span data-zh>LiteScribe · 作者 <a href="https://garyyang.in/">Gary Yang</a> · MIT 授權</span></span>
+    </div>
+    <ul class="flinks">
+      <li><a href="https://github.com/Gary0302/LiteScribe">GitHub</a></li>
+      <li><a href="https://github.com/Gary0302/LiteScribe/releases/latest"><span data-en>Releases</span><span data-zh>版本紀錄</span></a></li>
+      <li><a href="https://gary0302.github.io/"><span data-en>More apps</span><span data-zh>更多 App</span></a></li>
+      <li><a href="https://garyyang.in/">garyyang.in</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var titles = {
+      "en": "LiteScribe — lectures and voice notes, transcribed on your Mac",
+      "zh-Hant": "LiteScribe — 課堂與語音筆記，在你的 Mac 上轉成文字"
+    };
+    var altImgs = document.querySelectorAll("img[data-alt-zh]");
+    altImgs.forEach(function (img) { img.dataset.altEn = img.alt; });
+
+    function setLang(lang, save) {
+      root.lang = lang;
+      document.title = titles[lang];
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.setLang === lang));
+      });
+      altImgs.forEach(function (img) { img.alt = lang === "zh-Hant" ? img.dataset.altZh : img.dataset.altEn; });
+      if (save) { try { localStorage.setItem("lang", lang); } catch (e) {} }
+    }
+    document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.dataset.setLang, true); });
+    });
+    setLang(root.lang === "zh-Hant" ? "zh-Hant" : "en", false);
+
+    var copy = document.getElementById("copy"), status = document.getElementById("copy-status");
+    var label = copy.querySelector(".copy-label"), original = label.innerHTML, timer;
+    copy.addEventListener("click", function () {
+      var text = document.getElementById("cmd").textContent;
+      var done = function () {
+        var zh = root.lang === "zh-Hant";
+        label.textContent = zh ? "已複製" : "Copied";
+        status.textContent = zh ? "已複製安裝指令" : "Install command copied";
+        clearTimeout(timer);
+        timer = setTimeout(function () { label.innerHTML = original; status.textContent = ""; }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var range = document.createRange(); range.selectNodeContents(document.getElementById("cmd"));
+        var sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        try { if (document.execCommand("copy")) done(); } catch (e) {}
+      }
+    });
+  })();
+</script>
+</body>
+</html>
