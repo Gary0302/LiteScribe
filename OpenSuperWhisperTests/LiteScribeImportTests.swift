@@ -52,10 +52,10 @@ final class LiteScribeImportTests: XCTestCase {
     // MARK: Pairing
 
     func testSameNamedAudioAndTranscriptArePaired() throws {
-        let base = "2026-09-09 15-50-47 Practicing Pause [C373535B]"
+        let base = "2026-09-02 09-15-40 Intro to Machine Learning [1F2E3D4C]"
         let audio = folder.appendingPathComponent(base + ".mp3")
         let text = folder.appendingPathComponent(base + ".txt")
-        let lone = folder.appendingPathComponent("2026-09-09 16-04-26 錄音 [9577D0CE].txt")
+        let lone = folder.appendingPathComponent("2026-09-01 10-30-12 錄音 [5B6C7D8E].txt")
         let json = folder.appendingPathComponent("raw.json")
         for url in [audio, text, lone, json] { FileManager.default.createFile(atPath: url.path, contents: Data("x".utf8)) }
 
@@ -69,7 +69,7 @@ final class LiteScribeImportTests: XCTestCase {
     }
 
     func testPairKeepsTheExistingTranscriptAndCopiesTheAudio() async throws {
-        let base = "2026-10-06 12-52-21 論文主張與範例 [2C7E3A81]"
+        let base = "2026-10-06 12-52-21 寫作課 [3A4B5C6D]"
         let audio = folder.appendingPathComponent(base + ".mp3")
         let text = folder.appendingPathComponent(base + ".txt")
         try FileManager.default.copyItem(at: Self.mp3, to: audio)

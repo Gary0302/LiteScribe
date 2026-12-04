@@ -14,12 +14,12 @@ final class LiteScribeRedesignTests: XCTestCase {
 
     func testCleanedSourceTitleStripsExportDateAndID() {
         XCTAssertEqual(
-            Recording.cleanedSourceTitle("2026-09-09 15-50-47 Practicing Pause and Managing Emotional Reaction [C373535B]"),
-            "Practicing Pause and Managing Emotional Reaction"
+            Recording.cleanedSourceTitle("2026-09-02 09-15-40 Intro to Machine Learning Week 2 [1F2E3D4C]"),
+            "Intro to Machine Learning Week 2"
         )
         XCTAssertEqual(
-            Recording.cleanedSourceTitle("2026-09-09 16-04-26 錄音 2026年9月9日 16 14 [9577D0CE]"),
-            "錄音 2026年9月9日 16 14"
+            Recording.cleanedSourceTitle("2026-09-01 10-30-12 錄音 2026年9月1日 10 30 [5B6C7D8E]"),
+            "錄音 2026年9月1日 10 30"
         )
         XCTAssertEqual(Recording.cleanedSourceTitle("Lecture 3"), "Lecture 3")
     }

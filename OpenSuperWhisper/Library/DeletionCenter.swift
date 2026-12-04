@@ -100,7 +100,7 @@ extension Recording {
             .replacingOccurrences(of: "\n", with: " ")
     }
 
-    /// "2026-09-09 15-50-47 Title [C373535B]" → "Title".
+    /// "2026-09-02 09-15-40 Title [1F2E3D4C]" → "Title".
     static func cleanedSourceTitle(_ name: String) -> String {
         var result = name
         if let range = result.range(of: #"^\d{4}-\d{2}-\d{2}[ _T]\d{2}[-.:]\d{2}([-.:]\d{2})?\s*"#, options: .regularExpression) {

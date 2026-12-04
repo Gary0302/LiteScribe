@@ -17,7 +17,7 @@ Record lectures, meetings or your own voice on your Mac, transcribe them **on-de
 **Read and edit**
 - Notes on the left (grouped by date, searchable with ⌘K), the open note on the right as a clean page: a readable centred text column, adjustable text size (⌘+ / ⌘− / ⌘0), word count at the bottom. Works in full screen.
 - **Find & Replace** (⌘F / ⌥⌘F) with highlighted matches, undoable Replace All, and one-click clean-ups (Traditional/Simplified, Chinese–English spacing, paragraphs).
-- Listen while you fix: play/pause, ±5 s, scrubbing, 0.75–1.5× speed.
+- Listen while you fix: play/pause, ±5 s, scrubbing, 0.75–2× speed.
 - **My Notes**: a one-line field that grows as you write key points, questions or to-dos.
 
 **Translate**
