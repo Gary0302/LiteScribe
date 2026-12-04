@@ -186,6 +186,26 @@ final class LiteScribeImportTests: XCTestCase {
         XCTAssertLessThan(transcript.lowerBound, translation.lowerBound)
     }
 
+    func testMarkdownTitleMatchesLibraryTitle() {
+        let id = UUID()
+        let imported = Recording(
+            id: id, timestamp: Date(), fileName: Recording.fileName(for: id),
+            transcription: "And so, my fellow Americans.", duration: 11, status: .completed, progress: 1,
+            sourceFileURL: "/tmp/2026-12-01 09-00-00 JFK sample [ABCDEF12].mp3")
+        XCTAssertEqual(NoteExporter.markdownTitle(for: imported), "JFK sample")
+        XCTAssertTrue(NoteExporter.render(imported, language: "en").contains("\n# JFK sample\n"))
+        XCTAssertEqual(NoteExporter.baseName(for: imported), "2026-12-01 09-00-00 JFK sample [ABCDEF12]")
+
+        var typed = imported
+        typed.title = "Inaugural address"
+        XCTAssertEqual(NoteExporter.markdownTitle(for: typed), "Inaugural address")
+
+        let pending = Recording(
+            id: id, timestamp: Date(), fileName: Recording.fileName(for: id), transcription: "",
+            duration: 0, status: .pending, progress: 0, sourceFileURL: nil)
+        XCTAssertEqual(NoteExporter.markdownTitle(for: pending), NoteExporter.baseName(for: pending))
+    }
+
     func testTranslationChunksFollowParagraphs() {
         let text = String(repeating: "這是一句很長的課堂內容，用來測試分段。", count: 40)
         let chunks = TranslationPanel.chunks(of: text)
