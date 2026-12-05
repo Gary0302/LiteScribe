@@ -2,7 +2,21 @@ import Foundation
 
 @MainActor
 class TranscriptionService: ObservableObject {
-    static let shared = TranscriptionService()
+    static let shared: TranscriptionService = {
+        let service = TranscriptionService(loadsNow: !canLoadOnFirstUse)
+        // Read the preferences when the model is first needed, not now.
+        service.deferredSelection = nil
+        return service
+    }()
+
+    /// At launch the speech model stays on disk until something needs it,
+    /// unless its file is missing: then the usual load runs and reports that
+    /// at once, as it always did.
+    private static var canLoadOnFirstUse: Bool {
+        let selection = EngineSelection.current
+        guard selection.engine != "fluidaudio", let path = selection.modelPath else { return false }
+        return FileManager.default.isReadableFile(atPath: path)
+    }
     
     @Published private(set) var isTranscribing = false
     @Published private(set) var transcribedText = ""
@@ -26,7 +40,38 @@ class TranscriptionService: ObservableObject {
     
     private var currentEngine: TranscriptionEngine?
     private var transcriptionTask: TranscriptionTaskBox? = nil
-    var activeOperationID: UUID? { transcriptionTask?.id }
+    var activeOperationID: UUID? { transcriptionTask?.id ?? waitingOperationID }
+
+    /// True while a transcription waits for the speech model to be loaded:
+    /// `progress` then covers the load, and the note says so.
+    @Published private(set) var isPreparingModel = false
+    private var waitingOperationID: UUID?
+
+    /// Where the segments of the last transcription are in the audio.
+    private var timedSegments: (operation: UUID, segments: [WhisperEngine.TimedSegment])?
+
+    /// Transcribes one stretch of a recording (seconds) again: its text and
+    /// where its segments are in the file. Waits its turn like any other
+    /// transcription and loads the speech model when needed.
+    func transcribeRange(url: URL, range: ClosedRange<TimeInterval>, settings: Settings) async throws
+        -> (text: String, segments: [WhisperEngine.TimedSegment]) {
+        let operationID = UUID()
+        let text = try await transcribeAudio(url: url, settings: settings, operationID: operationID, range: range)
+        return (text, takeTimedSegments(for: operationID))
+    }
+
+    /// The segment times of an operation that just finished, once.
+    func takeTimedSegments(for operationID: UUID) -> [WhisperEngine.TimedSegment] {
+        defer { timedSegments = nil }
+        return timedSegments?.operation == operationID ? timedSegments?.segments ?? [] : []
+    }
+    private var engineLoadBegan: Date?
+
+    private var paceKey: String {
+        guard let selection = engineSelection else { return "default" }
+        let model = selection.modelPath.map { ($0 as NSString).lastPathComponent } ?? selection.modelVersion
+        return "\(selection.engine).\(model)"
+    }
     private var cancellationRequestedFor: UUID?
 
     private struct RecordingPreparation {
@@ -46,6 +91,7 @@ class TranscriptionService: ObservableObject {
             return
         }
         isShuttingDown = true
+        idleUnload?.cancel()
         engineLoadTask?.cancel()
         cancelTranscription()
         let engine = currentEngine
@@ -110,9 +156,70 @@ class TranscriptionService: ObservableObject {
     private var engineLoadID: UUID?
     private var engineSelection: EngineSelection?
 
-    init(selection: EngineSelection = .current, engineLoader: @escaping (EngineSelection) async throws -> TranscriptionEngine = TranscriptionService.makeEngine) {
+    init(selection: EngineSelection = .current, loadsNow: Bool = true,
+         engineLoader: @escaping (EngineSelection) async throws -> TranscriptionEngine = TranscriptionService.makeEngine) {
         self.engineLoader = engineLoader
-        loadEngine(selection: selection)
+        if loadsNow {
+            loadEngine(selection: selection)
+        } else {
+            deferredSelection = selection
+        }
+    }
+
+    /// What to load on first use when nothing was loaded at the start.
+    private var deferredSelection: EngineSelection?
+
+    // MARK: - Letting the model go while idle
+
+    /// The speech model is only needed while there is something to transcribe,
+    /// and it is big: the default one holds about 1.6 GB of memory, part of it
+    /// on the GPU. It is let go after this long without work and loaded again
+    /// when a recording starts or something is queued (a second or two).
+    static var idleUnloadDelay: TimeInterval = 120
+    private var idleUnload: Task<Void, Never>?
+
+    /// True while a model is in memory.
+    var isEngineLoaded: Bool { currentEngine != nil }
+
+    /// Transcription is likely soon (a recording started): loads the model if
+    /// it was let go, and keeps a loaded one for another `idleUnloadDelay`.
+    func ensureEngineLoaded() {
+        guard !isShuttingDown else { return }
+        if currentEngine != nil {
+            scheduleIdleUnload()
+        } else if engineLoadTask == nil, loadingError == nil {
+            loadEngine(selection: engineSelection ?? deferredSelection ?? .current)
+        }
+    }
+
+    private func scheduleIdleUnload() {
+        idleUnload?.cancel()
+        // Only engines this service loaded itself can be loaded again.
+        guard engineSelection != nil, !isShuttingDown else { return }
+        let delay = Self.idleUnloadDelay
+        idleUnload = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, delay) * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.unloadIfIdle()
+        }
+    }
+
+    private func unloadIfIdle() {
+        guard !isShuttingDown, let engine = currentEngine else { return }
+        guard transcriptionTask == nil, recordingPreparation == nil, engineLoadTask == nil else {
+            scheduleIdleUnload() // busy: look again later
+            return
+        }
+        currentEngine = nil
+        guard let whisper = engine as? WhisperEngine else { return }
+        // Freeing the model takes tens of milliseconds: not on the main thread.
+        // (Registered, so quitting waits for it: ggml aborts when the process
+        // exits with a model still loaded.)
+        let id = UUID()
+        backgroundOperations[id] = Task { [weak self] in
+            await Task.detached(priority: .utility) { whisper.unload() }.value
+            self?.backgroundOperations[id] = nil
+        }
     }
 
     init(engine: TranscriptionEngine) {
@@ -170,6 +277,7 @@ class TranscriptionService: ObservableObject {
         recordingPreparation = nil
         loadingError = nil
         isLoading = true
+        engineLoadBegan = Date()
         let loader = engineLoader
         let task = Task.detached(priority: .userInitiated) {
             let engine = try await loader(selection)
@@ -196,13 +304,19 @@ class TranscriptionService: ObservableObject {
         engineLoadID = nil
         isLoading = false
         switch result {
-        case .success(let engine): currentEngine = engine
+        case .success(let engine):
+            currentEngine = engine
+            if let began = engineLoadBegan {
+                TranscriptionPace.noteLoad(seconds: Date().timeIntervalSince(began), for: paceKey)
+            }
+            scheduleIdleUnload()
         case .failure(let error): loadingError = error.localizedDescription
         }
     }
 
     func waitUntilReady() async throws {
         guard !isShuttingDown else { throw CancellationError() }
+        ensureEngineLoaded()
         while let task = engineLoadTask, let id = engineLoadID {
             let result = await task.result
             try Task.checkCancellation()
@@ -238,27 +352,77 @@ class TranscriptionService: ObservableObject {
         url: URL,
         settings: Settings,
         operationID: UUID,
-        pcmSamples: [Float]? = nil
+        pcmSamples: [Float]? = nil,
+        range: ClosedRange<TimeInterval>? = nil
     ) async throws -> String {
         try Task.checkCancellation()
 
         // Serialize access to the engine: a whisper context must not process
         // two transcriptions concurrently (indicator flow and queue flow can
         // both reach this point due to async busy checks).
-        while true {
-            try await waitUntilReady()
-            guard let existing = transcriptionTask else { break }
-            _ = try? await existing.task.value
-            try Task.checkCancellation()
-            if transcriptionTask === existing {
-                transcriptionTask = nil
-                if cancellationRequestedFor == existing.id {
-                    cancellationRequestedFor = nil
+        //
+        // The speech model is let go while the app is idle. Loading it again
+        // is the first part of the wait, so it is the first part of the bar.
+        let needsLoad = currentEngine == nil && transcriptionTask == nil
+        if needsLoad { ensureEngineLoaded() }
+        let pace = paceKey
+        let audioSeconds: TimeInterval
+        if let range {
+            audioSeconds = range.upperBound - range.lowerBound
+        } else if let pcmSamples {
+            audioSeconds = Double(pcmSamples.count) / 16_000
+        } else {
+            audioSeconds = await Task.detached(priority: .userInitiated) { TranscriptionPace.audioSeconds(of: url) }.value ?? 60
+        }
+        let plan = TranscriptionProgressPlan(
+            needsLoad: needsLoad,
+            expectedLoad: TranscriptionPace.loadSeconds(for: pace),
+            expectedWork: audioSeconds / TranscriptionPace.speed(for: pace)
+        )
+        var loadTicker: Task<Void, Never>?
+        if needsLoad {
+            waitingOperationID = operationID
+            isPreparingModel = true
+            progress = 0
+            let began = Date()
+            loadTicker = Task { [weak self] in
+                while !Task.isCancelled {
+                    guard let self, self.waitingOperationID == operationID else { return }
+                    if self.transcriptionTask == nil {
+                        self.progress = plan.whileLoading(elapsed: Date().timeIntervalSince(began))
+                    }
+                    try? await Task.sleep(nanoseconds: 200_000_000)
                 }
             }
         }
-        
-        progress = 0.0
+        func endWaiting() {
+            loadTicker?.cancel()
+            if waitingOperationID == operationID {
+                waitingOperationID = nil
+                isPreparingModel = false
+            }
+        }
+        do {
+            while true {
+                try await waitUntilReady()
+                guard let existing = transcriptionTask else { break }
+                _ = try? await existing.task.value
+                try Task.checkCancellation()
+                if transcriptionTask === existing {
+                    transcriptionTask = nil
+                    if cancellationRequestedFor == existing.id {
+                        cancellationRequestedFor = nil
+                    }
+                }
+            }
+        } catch {
+            endWaiting()
+            if needsLoad { progress = 0 }
+            throw error
+        }
+        endWaiting()
+
+        progress = plan.whileWorking(engine: 0)
         conversionProgress = 0.0
         isConverting = true
         isTranscribing = true
@@ -282,7 +446,7 @@ class TranscriptionService: ObservableObject {
                     guard let self,
                           self.transcriptionTask?.id == operationID,
                           self.cancellationRequestedFor != operationID else { return }
-                    self.progress = newProgress
+                    self.progress = plan.whileWorking(engine: newProgress)
                 }
             }
         } else if let fluidEngine = engine as? FluidAudioEngine {
@@ -291,7 +455,7 @@ class TranscriptionService: ObservableObject {
                     guard let self,
                           self.transcriptionTask?.id == operationID,
                           self.cancellationRequestedFor != operationID else { return }
-                    self.progress = newProgress
+                    self.progress = plan.whileWorking(engine: newProgress)
                 }
             }
         }
@@ -312,10 +476,22 @@ class TranscriptionService: ObservableObject {
             }
             
             var result: String
+            var timed: [WhisperEngine.TimedSegment] = []
             do {
-                if let pcmSamples, let whisper = engine as? WhisperEngine {
-                    result = try await whisper.transcribeSamples(pcmSamples, settings: settings)
+                if let whisper = engine as? WhisperEngine {
+                    let detailed: WhisperEngine.DetailedTranscription
+                    if let range {
+                        detailed = try await whisper.transcribeAudioDetailed(url: url, range: range, settings: settings)
+                    } else if let pcmSamples {
+                        detailed = try await whisper.transcribeSamplesDetailed(pcmSamples, settings: settings)
+                    } else {
+                        detailed = try await whisper.transcribeAudioDetailed(url: url, settings: settings)
+                    }
+                    result = detailed.text
+                    timed = detailed.timed
                 } else {
+                    // Only the Whisper engine can decode a stretch of a file.
+                    if range != nil { throw TranscriptionError.processingFailed }
                     result = try await engine.transcribeAudio(url: url, settings: settings)
                 }
                 // One place for every engine and entry point (live, mini
@@ -355,6 +531,7 @@ class TranscriptionService: ObservableObject {
                       self.transcriptionTask?.id == operationID,
                       self.cancellationRequestedFor != operationID else { return false }
                 self.transcribedText = result
+                self.timedSegments = (operationID, timed)
                 self.progress = 1.0
                 return true
             }
@@ -385,10 +562,14 @@ class TranscriptionService: ObservableObject {
                 currentSegment = ""
                 progress = wasCancelled ? 0.0 : 1.0
             }
+            scheduleIdleUnload()
         }
         
         do {
-            return try await task.value
+            let began = Date()
+            let text = try await task.value
+            TranscriptionPace.noteWork(audioSeconds: audioSeconds, seconds: Date().timeIntervalSince(began), for: pace)
+            return text
         } catch is CancellationError {
             throw CancellationError()
         }

@@ -214,6 +214,20 @@ class RecordingStore: ObservableObject {
             }
         }
 
+        // Data that belongs to a recording without being part of its row
+        // (word timings, sentence translations): a full-row save from an open
+        // editor cannot overwrite it, and it goes when the recording goes.
+        migrator.registerMigration("v5_litescribe_extras") { db in
+            try db.execute(sql: """
+                CREATE TABLE IF NOT EXISTS recordingExtras (
+                    recordingId NOT NULL, kind TEXT NOT NULL, data BLOB NOT NULL,
+                    PRIMARY KEY (recordingId, kind)
+                );
+                CREATE TRIGGER IF NOT EXISTS recordingExtrasCleanup AFTER DELETE ON recordings
+                BEGIN DELETE FROM recordingExtras WHERE recordingId = OLD.id; END;
+                """)
+        }
+
         try migrator.migrate(dbQueue)
     }
     
@@ -441,6 +455,35 @@ class RecordingStore: ObservableObject {
         }
     }
 
+    enum ExtraKind: String {
+        /// `TranscriptTimings` as JSON.
+        case timings
+        /// `SentenceTranslations` as JSON.
+        case translations
+    }
+
+    nonisolated func extras(_ kind: ExtraKind, for id: UUID) async throws -> Data? {
+        try await database().read { db in
+            try Data.fetchOne(db, sql: "SELECT data FROM recordingExtras WHERE recordingId = ? AND kind = ?",
+                              arguments: [id, kind.rawValue])
+        }
+    }
+
+    /// Stores `data` for a recording that exists; nil removes it.
+    nonisolated func setExtras(_ data: Data?, _ kind: ExtraKind, for id: UUID) async throws {
+        try await database().write { db in
+            guard let data else {
+                try db.execute(sql: "DELETE FROM recordingExtras WHERE recordingId = ? AND kind = ?",
+                               arguments: [id, kind.rawValue])
+                return
+            }
+            try db.execute(sql: """
+                INSERT OR REPLACE INTO recordingExtras (recordingId, kind, data)
+                SELECT id, ?, ? FROM recordings WHERE id = ?
+                """, arguments: [kind.rawValue, data, id])
+        }
+    }
+
     nonisolated func fetchRecording(id: UUID) async throws -> Recording? {
         try await database().read { db in
             try Recording.filter(Recording.Columns.id == id).fetchOne(db)
@@ -652,7 +695,7 @@ class RecordingStore: ObservableObject {
     func searchRecordings(query: String) throws -> [Recording] {
         return try database().read { db in
             try Recording
-                .filter(Recording.Columns.transcription.like("%\(query)%").collating(.nocase))
+                .filter(sql: "\(searchedWords) LIKE ?", arguments: ["%\(query)%"])
                 .order(Recording.Columns.timestamp.desc)
                 .limit(100)
                 .fetchAll(db)
@@ -662,11 +705,8 @@ class RecordingStore: ObservableObject {
     nonisolated func searchRecordingsAsync(query: String, limit: Int = 100, offset: Int = 0) async throws -> [Recording] {
         return try await database().read { db in
             try Recording
-                .filter(
-                    Recording.Columns.transcription.like("%\(query)%").collating(.nocase)
-                    || Recording.Columns.annotation.like("%\(query)%").collating(.nocase)
-                    || Recording.Columns.translation.like("%\(query)%").collating(.nocase)
-                )
+                .filter(sql: "\(searchedWords) LIKE ? OR annotation LIKE ? OR translation LIKE ?",
+                        arguments: ["%\(query)%", "%\(query)%", "%\(query)%"])
                 .order(Recording.Columns.timestamp.desc)
                 .limit(limit, offset: offset)
                 .fetchAll(db)
@@ -679,3 +719,7 @@ struct PreservedAudioError: LocalizedError {
     let underlying: Error
     var errorDescription: String? { String(localized: "\(underlying.localizedDescription)\nAudio preserved at: \(url.path)") }
 }
+
+/// The transcript as it is searched: its words, without the `==` and `**`
+/// of its marks (a phrase is found even when part of it is marked).
+private let searchedWords = "replace(replace(transcription, '==', ''), '**', '')"

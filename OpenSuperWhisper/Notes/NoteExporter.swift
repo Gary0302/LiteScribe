@@ -159,20 +159,11 @@ enum NoteExporter {
         return url
     }
 
-    /// The title the library shows (typed title, cleaned file name, or the
-    /// transcript's first words); the timestamp only while nothing better exists.
-    /// The file name itself stays `baseName(for:)`.
+    /// The title the library shows: the typed title, else the imported
+    /// file's name, else the date and time of the recording. The file name
+    /// itself stays `baseName(for:)`.
     static func markdownTitle(for recording: Recording) -> String {
-        let custom = recording.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !custom.isEmpty { return custom }
-        if let source = importedSourceURL(for: recording) {
-            let cleaned = Recording.cleanedSourceTitle(source.deletingPathExtension().lastPathComponent)
-            if !cleaned.isEmpty { return cleaned }
-        }
-        if recording.status == .completed, let line = Recording.firstSentence(of: recording.transcription) {
-            return line
-        }
-        return baseName(for: recording)
+        recording.displayTitle
     }
 
     static func render(_ recording: Recording, language: String) -> String {

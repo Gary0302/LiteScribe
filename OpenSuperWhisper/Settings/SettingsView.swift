@@ -60,6 +60,7 @@ struct SettingsView: View {
     @FocusState private var isPromptFocused: Bool
     @AppStorage("appearance") private var appearance = AppAppearance.light.rawValue
     @AppStorage("showMiniRecorderWhileRecording") private var showMiniRecorderWhileRecording = true
+    @AppStorage("smoothRecordingAnimation") private var smoothRecordingAnimation = true
 
     private var sheetSize: CGSize {
         let visibleFrame = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1280, height: 800)
@@ -205,6 +206,9 @@ struct SettingsView: View {
                 SettingsToggleRow("Show mini recorder while recording",
                                   detail: "Pops up when a recording starts; you can hide it at any time",
                                   isOn: $showMiniRecorderWhileRecording)
+                SettingsToggleRow("Smooth recording animation",
+                                  detail: "The waveform glides and the red dot pulses. Turn it off to save power: the bars then move one at a time",
+                                  isOn: $smoothRecordingAnimation)
                 SettingsToggleRow("Start hidden in menu bar",
                                   detail: "Launch without opening the window, and hide the Dock icon when the window is closed",
                                   isOn: $viewModel.startHiddenInMenuBar)

@@ -26,6 +26,7 @@ class PermissionsManager: ObservableObject {
     private var isCheckInFlight = false
 
     private var permissionCheckTimer: Timer?
+    private var pollTick = 0
     private var windowObservers: [NSObjectProtocol] = []
     /// Polling is paused for the whole indicator session (prepare → hidden):
     /// every millisecond of the main runloop there belongs to the animation.
@@ -101,12 +102,27 @@ class PermissionsManager: ObservableObject {
         }
     }
 
+    /// Polls only while something is still missing (the user is probably in
+    /// System Settings granting it). With everything granted, one check each
+    /// time a window becomes key is enough: publishing every second made the
+    /// whole window re-evaluate every second.
     private func startPermissionChecking() {
         guard permissionCheckTimer == nil else { return }
+        checkAllPermissions()
         permissionCheckTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self = self, !self.isIndicatorSessionActive else { return }
+            self.pollTick += 1
+            if self.hasCompletedInitialCheck {
+                if self.isEverythingGranted { return }
+                // The microphone is what the main window waits for; the others can lag a little.
+                if self.isMicrophonePermissionGranted && self.pollTick % 3 != 0 { return }
+            }
             self.checkAllPermissions()
         }
+    }
+
+    private var isEverythingGranted: Bool {
+        isMicrophonePermissionGranted && isAccessibilityPermissionGranted && isInputMonitoringPermissionGranted
     }
 
     private func stopPermissionChecking() {
@@ -126,10 +142,11 @@ class PermissionsManager: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.isCheckInFlight = false
-                self.isMicrophonePermissionGranted = microphone
-                self.isAccessibilityPermissionGranted = accessibility
-                self.isInputMonitoringPermissionGranted = inputMonitoring
-                self.hasCompletedInitialCheck = true
+                // `@Published` notifies on every assignment, changed or not.
+                if self.isMicrophonePermissionGranted != microphone { self.isMicrophonePermissionGranted = microphone }
+                if self.isAccessibilityPermissionGranted != accessibility { self.isAccessibilityPermissionGranted = accessibility }
+                if self.isInputMonitoringPermissionGranted != inputMonitoring { self.isInputMonitoringPermissionGranted = inputMonitoring }
+                if !self.hasCompletedInitialCheck { self.hasCompletedInitialCheck = true }
             }
         }
     }

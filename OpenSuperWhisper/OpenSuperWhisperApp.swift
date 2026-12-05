@@ -117,6 +117,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard terminationTask == nil else { return .terminateLater }
         terminationTask = Task { @MainActor in
+            // What was typed in the last second is saved first.
+            await NoteEditorModel.saveAllOpen()
             // Notes deleted in the last few seconds (Undo window) are deleted now.
             await DeletionCenter.shared.commitAll()
             await TranscriptionService.shared.shutdown()
@@ -184,6 +186,31 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         Task { @MainActor in
             await RecordingStore.shared.backfillMissingDurations()
         }
+
+        // Ahead of the first recording: microphone permission, the capture
+        // path and the mini recorder panel, so pressing Record answers at once.
+        MicrophoneAccess.shared.refresh()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applicationBecameActive(_:)),
+            name: NSApplication.didBecomeActiveNotification,
+            object: nil
+        )
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            guard AppPreferences.shared.hasCompletedOnboarding else { return }
+            MainActor.assumeIsolated { MiniRecorder.shared.prepare() }
+            AudioRecorder.shared.warmUp()
+        }
+
+        #if DEBUG
+        PerfProbe.runIfRequested()
+        #endif
+    }
+
+    @objc private func applicationBecameActive(_ notification: Notification) {
+        MicrophoneAccess.shared.refresh()
+        guard AppPreferences.shared.hasCompletedOnboarding else { return }
+        AudioRecorder.shared.warmUp()
     }
 
     private func startRecordingRetentionSchedule() {
@@ -414,7 +441,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
         item.isHidden = true
         item.representedObject = nil
         do {
-            guard let transcription = try RecordingStore.shared.latestSuccessfulTranscription() else { return }
+            // (The words alone: a note is stored with the `==` and `**` of its marks.)
+            guard let transcription = try RecordingStore.shared.latestSuccessfulTranscription().map(NoteMarkup.stripped) else { return }
             let words = transcription.split(whereSeparator: { $0.isWhitespace })
             let beginning = words.prefix(6).joined(separator: " ")
             let preview = String(beginning.prefix(32))

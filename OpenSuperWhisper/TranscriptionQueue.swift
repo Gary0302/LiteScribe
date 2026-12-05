@@ -35,7 +35,7 @@ class TranscriptionQueue: ObservableObject {
                 self.recordingStore.updateRecordingProgressTransient(
                     recordingId,
                     progress: newProgress,
-                    status: .transcribing
+                    status: self.transcriptionService.isPreparingModel ? .converting : .transcribing
                 )
             }
     }
@@ -300,6 +300,11 @@ class TranscriptionQueue: ObservableObject {
                         }
                     }
                 }.value
+
+                // Before the text, so whoever reloads the note finds both.
+                let timings = TranscriptTimings.make(
+                    text: text, segments: transcriptionService.takeTimedSegments(for: operationID))
+                try? await recordingStore.setExtras(timings.flatMap { try? JSONEncoder().encode($0) }, .timings, for: recording.id)
 
                 try await recordingStore.updateRecordingProgressOnlySync(
                     recording.id,

@@ -22,6 +22,8 @@ install_name_tool -id "@rpath/libautocorrect_swift.dylib" ./build/libautocorrect
 rm -f ./build/libomp.dylib && cp /opt/homebrew/opt/libomp/lib/libomp.dylib ./build/
 chmod u+w ./build/libomp.dylib
 install_name_tool -id "@rpath/libomp.dylib" ./build/libomp.dylib 2>/dev/null
+# Changing the id invalidates the signature; unsigned test and debug runs load this copy as is.
+codesign --force --sign - ./build/libomp.dylib
 
 echo "==> Release build"
 APP=build/Build/Products/Release/LiteScribe.app

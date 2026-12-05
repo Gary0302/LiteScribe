@@ -35,6 +35,13 @@ class AudioRecorder: NSObject, ObservableObject {
     /// Read from the main thread for the timer and level meter.
     private let liveLock = NSLock()
     private var liveSession: PCMRecordingSession?
+    /// Called on the main thread when `drainLevels()` has new input levels
+    /// (about ten times a second while capturing, never while paused or idle).
+    /// Nothing polls for them: no audio, no work.
+    var onLevels: (() -> Void)?
+    /// True while a call of `onLevels` is on its way to the main thread, so a
+    /// busy main thread gets one call for everything it missed, not a queue of them.
+    private var isLevelsNoticePending = false
     private var audioPlayer: AVAudioPlayer?
     private var notificationSound: NSSound?
     private let temporaryDirectory: URL
@@ -166,7 +173,7 @@ class AudioRecorder: NSObject, ObservableObject {
                 return
             }
             
-            guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized else {
+            guard Self.isMicrophoneAuthorized else {
                 self.failStart(sessionID: sessionID, message: String(localized: "Microphone access is not granted. Enable it in System Settings."))
                 return
             }
@@ -180,6 +187,67 @@ class AudioRecorder: NSObject, ObservableObject {
         }
     }
     
+    // MARK: - Warm-up
+
+    private static let warmUpQueue = DispatchQueue(label: "com.gary.LiteScribe.audio-warm-up", qos: .utility)
+    private static let warmUpLock = NSLock()
+    private static var lastWarmUp: Date?
+    /// The first use of audio in a process asks macOS's audio component
+    /// service (AudioComponentRegistrar) for its list, and macOS stops that
+    /// service whenever memory is tight. If it has to be started again, the
+    /// answer takes one and a half to two seconds: that was the long pause
+    /// after the first press of Record (measured: 1.7 s before the first
+    /// sample, against 0.25 s). The warm-up asks at launch, in the background;
+    /// the process keeps the list, so later recordings do not ask again.
+    static let warmUpInterval: TimeInterval = 120
+
+    /// Wakes the capture path ahead of a likely recording (app activated, mini
+    /// recorder shown, pointer over Record) by doing what a start does, minus
+    /// starting: no audio is captured and the microphone indicator stays off.
+    /// Runs on its own queue so a recording never waits behind it.
+    func warmUp() {
+        Self.warmUpLock.lock()
+        let isDue = Self.lastWarmUp.map { Date().timeIntervalSince($0) > Self.warmUpInterval } ?? true
+        if isDue { Self.lastWarmUp = Date() }
+        Self.warmUpLock.unlock()
+        guard isDue else { return }
+        let directory = temporaryDirectory
+        Self.warmUpQueue.async {
+            // Before access is granted, touching the input would make macOS ask for it.
+            guard Self.isMicrophoneAuthorized else {
+                Self.warmUpLock.lock()
+                Self.lastWarmUp = nil
+                Self.warmUpLock.unlock()
+                return
+            }
+            self.liveLock.lock()
+            let isCapturing = self.liveSession != nil
+            self.liveLock.unlock()
+            guard !isCapturing else { return }
+            Self.askAudioComponentService()
+            let engine = AVAudioEngine()
+            let format = engine.inputNode.outputFormat(forBus: 0)
+            let url = directory.appendingPathComponent("warm-up-\(UUID().uuidString).wav")
+            _ = try? PCMRecordingWriter(url: url, inputFormat: format)
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// Fetches the full component list (with audio unit extensions) from the
+    /// component service, so that no later audio call has to. Only the first
+    /// call in a process reaches the service; it touches no microphone.
+    private static func askAudioComponentService() {
+        let halOutput = AudioComponentDescription(
+            componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
+            componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0, componentFlagsMask: 0
+        )
+        _ = AVAudioUnitComponentManager.shared().components(matching: halOutput)
+    }
+
+    private static var isMicrophoneAuthorized: Bool {
+        AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
+    }
+
     private func performStart(activeMic: MicrophoneService.AudioDevice?, monitorConnection: Bool, sessionID: UUID) {
         guard recordingSession == nil else { return }
         
@@ -198,7 +266,9 @@ class AudioRecorder: NSObject, ObservableObject {
         #endif
         
         do {
-            let session = try PCMRecordingSession(url: fileURL) { [weak self] error in
+            let session = try PCMRecordingSession(url: fileURL, onLevels: { [weak self] in
+                self?.noticeLevels()
+            }) { [weak self] error in
                 self?.workQueue.async {
                     guard let self, self.currentRecordingURL == fileURL else { return }
                     _ = self.performStop(discard: false)
@@ -207,9 +277,10 @@ class AudioRecorder: NSObject, ObservableObject {
             }
             recordingSession = session
             try session.start()
-            Task { @MainActor in
-                TranscriptionService.shared.prepareForRecording()
-            }
+            // No whisper decoding state here: a lecture is transcribed after it
+            // ends, and the state (hundreds of MB, built on the GPU) would
+            // compete with the first seconds of capture and then sit unused
+            // for the whole recording. Transcription creates its own.
             if monitorConnection {
                 startConnectionMonitoring()
             } else {
@@ -283,6 +354,29 @@ class AudioRecorder: NSObject, ObservableObject {
         return session?.stats ?? (0, 0)
     }
 
+    /// Audio thread: tells the main thread, once, that levels are waiting.
+    private func noticeLevels() {
+        liveLock.lock()
+        let isPending = isLevelsNoticePending
+        isLevelsNoticePending = true
+        liveLock.unlock()
+        guard !isPending else { return }
+        DispatchQueue.main.async {
+            self.liveLock.lock()
+            self.isLevelsNoticePending = false
+            self.liveLock.unlock()
+            self.onLevels?()
+        }
+    }
+
+    /// Input levels captured since the last call, one per waveform bar.
+    func drainLevels() -> [Float] {
+        liveLock.lock()
+        let session = liveSession
+        liveLock.unlock()
+        return session?.drainLevels() ?? []
+    }
+
     func pauseRecording() {
         workQueue.async {
             guard let session = self.recordingSession else { return }
@@ -306,13 +400,19 @@ class AudioRecorder: NSObject, ObservableObject {
         }
     }
 
+    /// Throws the recording away. Stopping the audio engine can take a while
+    /// (tens of milliseconds, seconds when macOS audio is struggling), so it
+    /// happens on the work queue; the published state changes at once, so a
+    /// caller on the main thread sees "not recording" when this returns.
     func cancelRecording() {
-        workQueue.sync {
-            _ = performStop(discard: true)
+        let publishesNow = Thread.isMainThread
+        if publishesNow { applyRecordingState(isRecording: false, isConnecting: false) }
+        workQueue.async {
+            _ = self.performStop(discard: true, publishesState: !publishesNow)
         }
     }
-    
-    private func performStop(discard: Bool) -> RecordedAudio? {
+
+    private func performStop(discard: Bool, publishesState: Bool = true) -> RecordedAudio? {
         let recording: RecordedAudio?
         var failed = false
         if discard {
@@ -329,7 +429,7 @@ class AudioRecorder: NSObject, ObservableObject {
         recordingSession = nil
         stopConnectionMonitoring()
         restoreSystemDefaultInputIfNeeded()
-        updateRecordingState(isRecording: false, isConnecting: false)
+        if publishesState { updateRecordingState(isRecording: false, isConnecting: false) }
         
         guard let url = currentRecordingURL else { return nil }
         currentRecordingURL = nil
@@ -421,20 +521,25 @@ class AudioRecorder: NSObject, ObservableObject {
 
     private func updateRecordingState(isRecording: Bool, isConnecting: Bool) {
         DispatchQueue.main.async {
-            self.isRecording = isRecording
-            self.isConnecting = isConnecting
-            if !isRecording && !isConnecting { self.isPaused = false }
-            if isRecording || isConnecting {
-                if self.sleepActivity == nil {
-                    self.sleepActivity = ProcessInfo.processInfo.beginActivity(
-                        options: [.userInitiated, .idleSystemSleepDisabled],
-                        reason: "Recording audio for transcription"
-                    )
-                }
-            } else if let activity = self.sleepActivity {
-                ProcessInfo.processInfo.endActivity(activity)
-                self.sleepActivity = nil
+            self.applyRecordingState(isRecording: isRecording, isConnecting: isConnecting)
+        }
+    }
+
+    /// Main thread only.
+    private func applyRecordingState(isRecording: Bool, isConnecting: Bool) {
+        if self.isRecording != isRecording { self.isRecording = isRecording }
+        if self.isConnecting != isConnecting { self.isConnecting = isConnecting }
+        if !isRecording && !isConnecting && isPaused { isPaused = false }
+        if isRecording || isConnecting {
+            if sleepActivity == nil {
+                sleepActivity = ProcessInfo.processInfo.beginActivity(
+                    options: [.userInitiated, .idleSystemSleepDisabled],
+                    reason: "Recording audio for transcription"
+                )
             }
+        } else if let activity = sleepActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+            sleepActivity = nil
         }
     }
     

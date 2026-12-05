@@ -51,9 +51,25 @@ class WhisperEngine: TranscriptionEngine {
         let endTimeCentiseconds: Int64
     }
 
+    /// A decoded segment with its place in the audio file, in seconds.
+    struct TimedSegment: Equatable {
+        let text: String
+        let start: TimeInterval
+        let end: TimeInterval
+    }
+
     struct DetailedTranscription {
         let text: String
         let segments: [DecodedSegment]
+        var timed: [TimedSegment] = []
+    }
+
+    /// A run of the speech-only audio and where it came from in the file
+    /// (in 16 kHz samples).
+    struct SpeechPiece: Equatable {
+        let trimmedStart: Int
+        let fileStart: Int
+        let count: Int
     }
 
     var engineName: String { "Whisper" }
@@ -135,6 +151,32 @@ class WhisperEngine: TranscriptionEngine {
         try await transcribe(input: .pcm(samples), settings: settings).text
     }
 
+    func transcribeSamplesDetailed(_ samples: [Float], settings: Settings) async throws -> DetailedTranscription {
+        try await transcribe(input: .pcm(samples), settings: settings)
+    }
+
+    /// Transcribes one stretch of a file (seconds); segment times in the
+    /// result are in file time. For transcribing a selection again.
+    func transcribeAudioDetailed(url: URL, range: ClosedRange<TimeInterval>, settings: Settings) async throws -> DetailedTranscription {
+        guard let samples = try await convertAudioToPCM(
+            fileURL: url,
+            cancellationCheck: { [abortFlag] in abortFlag.isSet }
+        ) else {
+            if abortFlag.isSet || Task.isCancelled { throw CancellationError() }
+            throw TranscriptionError.audioConversionFailed
+        }
+        let from = min(max(0, Int(range.lowerBound * 16_000)), samples.count)
+        let to = min(max(from, Int(range.upperBound * 16_000)), samples.count)
+        guard to > from else { return DetailedTranscription(text: "", segments: []) }
+        let detailed = try await transcribe(input: .pcm(Array(samples[from..<to])), settings: settings)
+        let offset = Double(from) / 16_000
+        return DetailedTranscription(
+            text: detailed.text,
+            segments: detailed.segments,
+            timed: detailed.timed.map { TimedSegment(text: $0.text, start: $0.start + offset, end: $0.end + offset) }
+        )
+    }
+
     private func transcribe(input: AudioInput, settings: Settings) async throws -> DetailedTranscription {
         try await withTaskCancellationHandler {
             try await performTranscription(input: input, settings: settings)
@@ -201,9 +243,10 @@ class WhisperEngine: TranscriptionEngine {
         }
         // Timestamps of the trimmed audio would not match the original file,
         // so trimming is applied only when timestamps are not requested.
-        let samples = settings.showTimestamps
-            ? converted
-            : Self.speechOnlySamples(from: converted, segments: speechSegments)
+        let layout = settings.showTimestamps
+            ? (samples: converted, pieces: [SpeechPiece]())
+            : Self.speechOnlyLayout(from: converted, segments: speechSegments)
+        let samples = layout.samples
         
         let nThreads = max(2, min(ProcessInfo.processInfo.activeProcessorCount, 8))
 
@@ -280,10 +323,13 @@ class WhisperEngine: TranscriptionEngine {
         
         var segmentTexts: [String] = []
         var decodedSegments: [DecodedSegment] = []
+        var timedSegments: [TimedSegment] = []
         // Raw bytes of all segments: a multi-byte character (e.g. a full-width
         // comma) can be split across segments, and decoding each segment on its
         // own turns the halves into U+FFFD.
         var allSegmentBytes: [UInt8] = []
+        // How many of those bytes the timed segments have accounted for.
+        var timedBytes = 0
         let nSegments = context.fullNSegments
         segmentTexts.reserveCapacity(nSegments)
         decodedSegments.reserveCapacity(nSegments)
@@ -296,6 +342,23 @@ class WhisperEngine: TranscriptionEngine {
             guard let segmentText = context.fullGetSegmentText(iSegment: i) else { continue }
             allSegmentBytes += context.fullGetSegmentBytes(iSegment: i)
             let segmentEnd = context.fullGetSegmentT1(iSegment: i)
+            // A character cut in two by the segment boundary is counted with
+            // the segment that completes it: the note's timings count
+            // characters, and half a character would shift every later one.
+            let whole = max(timedBytes, Self.wholeCharacterCount(allSegmentBytes))
+            let timedText = String(decoding: allSegmentBytes[timedBytes..<whole], as: UTF8.self)
+            timedBytes = whole
+            // The decoder's clock runs over the speech-only audio: put the
+            // segment back where it is in the file.
+            // With "Show timestamps" the saved text carries a label before
+            // every segment: count it, or the marks would slip.
+            let label = settings.showTimestamps
+                ? String(format: "[%.1f->%.1f] ", Float(context.fullGetSegmentT0(iSegment: i)) / 100.0, Float(segmentEnd) / 100.0) : ""
+            timedSegments.append(TimedSegment(
+                text: label + timedText,
+                start: Self.fileTime(ofTrimmed: Double(context.fullGetSegmentT0(iSegment: i)) / 100, pieces: layout.pieces),
+                end: Self.fileTime(ofTrimmed: Double(segmentEnd) / 100, pieces: layout.pieces)
+            ))
             decodedSegments.append(
                 DecodedSegment(
                     text: segmentText,
@@ -317,10 +380,7 @@ class WhisperEngine: TranscriptionEngine {
         let assembled = settings.showTimestamps
             ? Self.assembleSegmentTexts(segmentTexts, showTimestamps: true)
             : String(decoding: allSegmentBytes, as: UTF8.self)
-        let cleanedText = assembled
-            .replacingOccurrences(of: "[MUSIC]", with: "")
-            .replacingOccurrences(of: "[BLANK_AUDIO]", with: "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanedText = Self.cleaned(assembled)
         
         var processedText = cleanedText
         if settings.shouldApplyAsianAutocorrect && !cleanedText.isEmpty {
@@ -329,8 +389,33 @@ class WhisperEngine: TranscriptionEngine {
         
         return DetailedTranscription(
             text: processedText,
-            segments: decodedSegments
+            segments: decodedSegments,
+            timed: timedSegments
         )
+    }
+
+    /// Decoded text without the model's sound labels.
+    /// How many of these bytes are whole UTF-8 characters: the last one may
+    /// still be waiting for its other bytes.
+    static func wholeCharacterCount(_ bytes: [UInt8]) -> Int {
+        var index = bytes.count - 1
+        while index >= 0, bytes.count - index <= 4 {
+            let byte = bytes[index]
+            if byte & 0xC0 == 0x80 {
+                index -= 1
+                continue
+            }
+            let needed = byte >= 0xF0 ? 4 : byte >= 0xE0 ? 3 : byte >= 0xC0 ? 2 : 1
+            return bytes.count - index >= needed ? bytes.count : index
+        }
+        return bytes.count
+    }
+
+    static func cleaned(_ text: String) -> String {
+        text
+            .replacingOccurrences(of: "[MUSIC]", with: "")
+            .replacingOccurrences(of: "[BLANK_AUDIO]", with: "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Whisper segments are decoder boundaries, not paragraph boundaries.
@@ -397,6 +482,24 @@ class WhisperEngine: TranscriptionEngine {
         // window; on a 6-minute mixed Chinese/English test that dropped 12 of 16
         // checked phrases (16/16 with timestamps). Display is unaffected.
         params.noTimestamps = false
+        // The note's timings ("Jump Audio to Here") come from segment
+        // boundaries, and the large models emit one segment per 30 s.
+        // whisper.cpp can cut them after decoding, at token boundaries: 24
+        // bytes is eight Chinese characters or four English words. Measured
+        // on a 143 s lecture with large-v3-turbo: the text is identical, the
+        // time is the same, and a word is found within 0.3 s (median; 0.6 s
+        // at worst) instead of 1.1 s (3.0 s). Not with visible timestamps,
+        // which print one line per segment.
+        var finerSegments = !settings.showTimestamps
+        #if DEBUG
+        // `-LSDebugCoarseSegments YES`: as before, to measure what it costs.
+        if UserDefaults.standard.bool(forKey: "LSDebugCoarseSegments") { finerSegments = false }
+        #endif
+        if finerSegments {
+            params.tokenTimestamps = true
+            params.maxLen = 24
+            params.splitOnWord = false
+        }
         params.suppressBlank = settings.suppressBlankAudio
         let isAutoDetect = settings.selectedLanguage == "auto"
         params.language = isAutoDetect ? nil : settings.selectedLanguage
@@ -437,11 +540,32 @@ class WhisperEngine: TranscriptionEngine {
     /// audio as overlap and segments are separated by 0.1s of silence, so the
     /// decoder still sees natural pauses between phrases.
     static func speechOnlySamples(from samples: [Float], segments: [WhisperVadSegment]) -> [Float] {
+        speechOnlyLayout(from: samples, segments: segments).samples
+    }
+
+    /// The moment in the file for a moment in the speech-only audio. A moment
+    /// in the silence between two pieces belongs to the end of the first.
+    static func fileTime(ofTrimmed seconds: TimeInterval, pieces: [SpeechPiece]) -> TimeInterval {
+        guard !pieces.isEmpty else { return seconds }
+        let sample = Int((max(0, seconds) * 16_000).rounded())
+        var low = 0, high = pieces.count
+        while low < high {
+            let middle = (low + high) / 2
+            if pieces[middle].trimmedStart <= sample { low = middle + 1 } else { high = middle }
+        }
+        let piece = pieces[max(0, low - 1)]
+        let inside = min(max(0, sample - piece.trimmedStart), piece.count)
+        return Double(piece.fileStart + inside) / 16_000
+    }
+
+    /// The speech-only audio together with where each run came from.
+    static func speechOnlyLayout(from samples: [Float], segments: [WhisperVadSegment]) -> (samples: [Float], pieces: [SpeechPiece]) {
         let samplesPerCs = 160 // 16 kHz / 100
         let overlapSamples = 1600 // 0.1 s
         let gapSamples = 1600 // 0.1 s
         
         var result = [Float]()
+        var pieces: [SpeechPiece] = []
         for (index, segment) in segments.enumerated() {
             let start = min(max(0, Int(segment.startCs) * samplesPerCs), samples.count)
             var end = min(Int(segment.endCs) * samplesPerCs, samples.count)
@@ -450,12 +574,13 @@ class WhisperEngine: TranscriptionEngine {
             }
             guard end > start else { continue }
             
+            pieces.append(SpeechPiece(trimmedStart: result.count, fileStart: start, count: end - start))
             result.append(contentsOf: samples[start..<end])
             if index < segments.count - 1 {
                 result.append(contentsOf: repeatElement(0, count: gapSamples))
             }
         }
-        return result
+        return (result, pieces)
     }
     
     func getSupportedLanguages() -> [String] {

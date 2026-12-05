@@ -203,7 +203,7 @@ final class LiteScribeImportTests: XCTestCase {
         let pending = Recording(
             id: id, timestamp: Date(), fileName: Recording.fileName(for: id), transcription: "",
             duration: 0, status: .pending, progress: 0, sourceFileURL: nil)
-        XCTAssertEqual(NoteExporter.markdownTitle(for: pending), NoteExporter.baseName(for: pending))
+        XCTAssertEqual(NoteExporter.markdownTitle(for: pending), pending.timestamp.formatted(date: .abbreviated, time: .shortened))
     }
 
     func testTranslationChunksFollowParagraphs() {

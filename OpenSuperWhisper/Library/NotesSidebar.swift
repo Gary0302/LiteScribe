@@ -243,7 +243,7 @@ struct NotesSidebar: View {
             Button("Open in New Window") { NoteEditorWindows.show(recording) }
             Button("Copy Transcript") {
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(recording.transcription, forType: .string)
+                NSPasteboard.general.setString(NoteMarkup.stripped(recording.transcription), forType: .string)
             }
             .disabled(recording.transcription.isEmpty)
             if !recording.isTextImport {
@@ -267,7 +267,7 @@ struct NotesSidebar: View {
                 if permissions.hasCompletedInitialCheck && !permissions.isMicrophonePermissionGranted && !Self.hidesMicrophoneBanner {
                     MicrophoneOffBanner(permissions: permissions)
                 }
-                RecorderDock(model: model, meter: model.meter, microphones: model.microphoneService)
+                RecorderDock(model: model, microphones: model.microphoneService)
             }
         }
         .background(LS.sidebar)
@@ -392,20 +392,26 @@ struct MicrophoneOffBanner: View {
     }
 }
 
-/// One note in the list: title, then time · length · preview, or progress.
+/// One note in the list: its title, and under it the date on the left and
+/// the length on the right. While a note is being transcribed, or could not
+/// be, that takes the date's place.
 struct NoteRow: View {
     let recording: Recording
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(recording.displayTitle)
                 .font(LS.rowTitle)
                 .foregroundStyle(LS.ink)
                 .lineLimit(1)
             HStack(spacing: 5) {
-                Text(timeLabel)
-                    .foregroundStyle(LS.mutedInk)
-                detail
+                status
+                Spacer(minLength: 8)
+                if recording.duration > 0 {
+                    Text(NoteExporter.formatDuration(recording.duration))
+                        .monospacedDigit()
+                        .foregroundStyle(LS.mutedInk)
+                }
             }
             .font(LS.rowDetail)
             .lineLimit(1)
@@ -413,16 +419,8 @@ struct NoteRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var timeLabel: String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(recording.timestamp) || calendar.isDateInYesterday(recording.timestamp) {
-            return recording.timestamp.formatted(date: .omitted, time: .shortened)
-        }
-        return recording.timestamp.formatted(.dateTime.month(.defaultDigits).day())
-    }
-
     @ViewBuilder
-    private var detail: some View {
+    private var status: some View {
         switch recording.status {
         case .pending, .converting, .transcribing:
             ProgressView(value: Double(min(max(recording.progress, 0.02), 1)))
@@ -432,7 +430,7 @@ struct NoteRow: View {
             Text(recording.status == .pending
                  ? String(localized: "Waiting to transcribe")
                  : String(localized: "Transcribing \(Int(recording.progress * 100))%"))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(LS.accent)
                 .contentTransition(.numericText())
         case .failed:
             Image(systemName: "exclamationmark.triangle.fill")
@@ -441,13 +439,8 @@ struct NoteRow: View {
             Text("Couldn’t transcribe")
                 .foregroundStyle(.orange)
         case .completed:
-            if recording.duration > 0 {
-                Text(NoteExporter.formatDuration(recording.duration))
-                    .foregroundStyle(LS.mutedInk)
-            }
-            Text(recording.previewText.isEmpty ? String(localized: "No transcript") : recording.previewText)
-                .foregroundStyle(LS.mutedInk.opacity(0.85))
-                .truncationMode(.tail)
+            Text(recording.timestamp.formatted(date: .abbreviated, time: .omitted))
+                .foregroundStyle(LS.mutedInk)
         }
     }
 }
@@ -455,7 +448,6 @@ struct NoteRow: View {
 /// The recorder at the bottom of the note list (like Voice Memos).
 struct RecorderDock: View {
     @ObservedObject var model: ContentViewModel
-    @ObservedObject var meter: RecordingMeter
     @ObservedObject var microphones: MicrophoneService
 
     var body: some View {
@@ -470,17 +462,16 @@ struct RecorderDock: View {
                     HStack(spacing: 6) {
                         if model.isPaused {
                             Text("Paused").font(.system(size: 10, weight: .bold)).foregroundStyle(.orange)
+                                .accessibilityHidden(true)
                         } else {
                             RecordingDot()
                         }
-                        Text(RecordingStatusLine.clock(meter.seconds))
-                            .font(LS.timer)
-                            .foregroundStyle(model.isPaused ? Color.secondary : Color.primary)
+                        RecordingClock(meter: model.meter, isPaused: model.isPaused, isStarting: model.isSlowToStart)
                     }
                     .fixedSize()
-                    LevelMeter(levels: Array(meter.levels.suffix(20)), height: 12,
-                               tint: model.isPaused ? Color.secondary : LS.record)
+                    WaveformView(meter: model.meter, bars: 20, height: 12, isPaused: model.isPaused)
                 }
+                .accessibilityElement(children: .combine)
                 Spacer(minLength: 4)
                 Button { model.togglePause() } label: {
                     RoundControl(systemImage: model.isPaused ? "play.fill" : "pause.fill", size: 30)
@@ -498,6 +489,7 @@ struct RecorderDock: View {
                 Button { model.startRecording() } label: { RecordGlyph(kind: .record, size: 36) }
                     .buttonStyle(PressableStyle(scale: 0.94))
                     .disabled(microphones.availableMicrophones.isEmpty)
+                    .onHover { if $0 { AudioRecorder.shared.warmUp() } }
                     .help("Start recording")
                     .accessibilityLabel("Start recording")
                 VStack(alignment: .leading, spacing: 3) {
@@ -556,7 +548,7 @@ enum TranscribeAgain {
         guard recording.isEdited else { _ = requeue(); return }
         DialogCenter.shared.present(.init(
             title: String(localized: "Transcribe again?"),
-            message: String(localized: "Your corrections to the transcript will be replaced. Your notes and translation are kept."),
+            message: String(localized: "Your corrections to the transcript will be replaced. The translation is kept."),
             confirmTitle: String(localized: "Transcribe Again"),
             onConfirm: { _ = requeue() }
         ))

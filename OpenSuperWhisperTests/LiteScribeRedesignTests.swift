@@ -24,22 +24,31 @@ final class LiteScribeRedesignTests: XCTestCase {
         XCTAssertEqual(Recording.cleanedSourceTitle("Lecture 3"), "Lecture 3")
     }
 
-    func testAutomaticTitleUsesFirstSentence() {
-        XCTAssertEqual(Recording.firstSentence(of: "好，我們今天來看這個 function。接下來…"), "好，我們今天來看這個 function")
-        XCTAssertEqual(Recording.firstSentence(of: "OK. Today we talk about attention."), "OK. Today we talk about attention")
-        XCTAssertNil(Recording.firstSentence(of: "   "))
-        let long = String(repeating: "字", count: 80)
-        XCTAssertEqual(Recording.firstSentence(of: long)?.count, 49)
-    }
-
-    func testDisplayTitlePrefersUserTitle() {
+    /// Until the user names a note it is called by the date and time it
+    /// was recorded, never by its first words.
+    func testANoteIsTitledByItsDateAndTimeUntilItIsNamed() {
         let id = UUID()
-        var recording = Recording(id: id, timestamp: Date(), fileName: Recording.fileName(for: id),
-                                  transcription: "第一句話。第二句。", duration: 10, status: .completed, progress: 1)
-        XCTAssertEqual(recording.displayTitle, "第一句話")
-        XCTAssertEqual(recording.previewText, "第二句")
+        let date = Date(timeIntervalSince1970: 1_780_000_000)
+        var recording = Recording(id: id, timestamp: date, fileName: Recording.fileName(for: id),
+                                  transcription: "==第一句話。==第二句。", duration: 10, status: .completed, progress: 1)
+        let automatic = date.formatted(date: .abbreviated, time: .shortened)
+        XCTAssertEqual(recording.displayTitle, automatic)
+        XCTAssertEqual(recording.automaticTitle, automatic)
+        XCTAssertFalse(recording.displayTitle.contains("第一句"))
+        XCTAssertTrue(NoteExporter.render(recording, language: "zh").contains("\n# \(automatic)\n"), "the note file has the same title")
+        recording.status = .transcribing
+        XCTAssertEqual(recording.displayTitle, automatic, "while it is transcribed, too")
         recording.title = "統計學 第三週"
         XCTAssertEqual(recording.displayTitle, "統計學 第三週")
+        XCTAssertEqual(recording.automaticTitle, automatic)
+        recording.title = "  "
+        XCTAssertEqual(recording.displayTitle, automatic)
+    }
+
+    /// What leaves the app as plain text has no `==` or `**` in it.
+    func testTheWordsAloneHaveNoMarkers() {
+        XCTAssertEqual(NoteMarkup.stripped("==第一句話。==第二 **句**。x \\= 5"), "第一句話。第二 句。x = 5")
+        XCTAssertEqual(NoteMarkup.stripped("no marks: a == b"), "no marks: a == b")
     }
 
     func testSectionsGroupByRecency() {

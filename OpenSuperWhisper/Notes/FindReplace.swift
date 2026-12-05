@@ -64,7 +64,7 @@ final class FindReplaceController: ObservableObject {
     private(set) var handle: TextViewHandle?
     private var pendingRefresh: DispatchWorkItem?
 
-    /// Points the bar at another editor (tab switch, Side by Side focus).
+    /// Points the bar at another editor (tab switch).
     func attach(_ handle: TextViewHandle) {
         if self.handle !== handle {
             self.handle?.clearHighlights()
@@ -147,9 +147,7 @@ final class FindReplaceController: ObservableObject {
         guard canReplace, let handle, let currentIndex, matches.indices.contains(currentIndex) else { return }
         let range = matches[currentIndex]
         // Only replace what is still a match (the text may have changed since).
-        let text = handle.string as NSString
-        guard NSMaxRange(range) <= text.length,
-              text.substring(with: range).compare(query, options: matchCase ? [] : [.caseInsensitive]) == .orderedSame
+        guard handle.matches(of: query, matchCase: matchCase, limit: .max).contains(range)
         else { refresh(from: range.location); return }
         if handle.replace(range, with: replacement) {
             refresh(from: range.location + (replacement as NSString).length, reveal: true)
@@ -158,7 +156,7 @@ final class FindReplaceController: ObservableObject {
 
     func replaceAll() {
         guard canReplace, let handle, !matches.isEmpty else { return }
-        let all = FindMatcher.ranges(of: query, in: handle.string, matchCase: matchCase, limit: .max)
+        let all = handle.matches(of: query, matchCase: matchCase, limit: .max)
         if handle.replaceAll(all, with: replacement) {
             refresh(from: 0)
         }
@@ -190,7 +188,7 @@ final class FindReplaceController: ObservableObject {
             currentIndex = nil
             return
         }
-        matches = FindMatcher.ranges(of: query, in: handle.string, matchCase: matchCase)
+        matches = handle.matches(of: query, matchCase: matchCase)
         currentIndex = FindMatcher.index(startingAt: location, in: matches)
         paint(reveal: reveal || currentIndex != nil)
     }

@@ -157,6 +157,11 @@ final class AppPreferences {
     @UserDefault(key: "showMiniRecorderWhileRecording", defaultValue: true)
     var showMiniRecorderWhileRecording: Bool
 
+    /// The waveform glides and the recording dot pulses. Off: the bars move
+    /// one at a time and the dot stays lit, which lets the display rest.
+    @UserDefault(key: "smoothRecordingAnimation", defaultValue: true)
+    var smoothRecordingAnimation: Bool
+
     /// Folder for Markdown notes; nil means ~/Documents/LiteScribe.
     @OptionalUserDefault(key: "notesFolderPath")
     var notesFolderPath: String?

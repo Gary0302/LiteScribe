@@ -40,9 +40,26 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
 
     // MARK: Showing
 
+    /// Builds the panel and draws it once, invisibly, ahead of the first
+    /// recording. Doing this on the first press of Record froze the window for
+    /// 60–150 ms (measured), right when the button should have changed to Stop.
+    func prepare() {
+        guard panel == nil else { return }
+        let panel = makePanel()
+        panel.setFrameOrigin(initialOrigin())
+        panel.alphaValue = 0
+        panel.ignoresMouseEvents = true
+        panel.orderFrontRegardless()
+        panel.displayIfNeeded()
+        panel.orderOut(nil)
+        panel.ignoresMouseEvents = false
+        panel.alphaValue = 1
+    }
+
     func show(byUser: Bool = false) {
         autoHideTask?.cancel()
         if byUser { openedByUser = true }
+        AudioRecorder.shared.warmUp()
         let panel = self.panel ?? makePanel()
         if !panel.isVisible {
             panel.setFrameOrigin(initialOrigin())
@@ -153,7 +170,7 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.title = "LiteScribe"
-        let host = NSHostingView(rootView: MiniRecorderView(model: .shared, meter: ContentViewModel.shared.meter).tint(LS.accent))
+        let host = NSHostingView(rootView: MiniRecorderView(model: .shared).tint(LS.accent))
         host.sizingOptions = []
         host.frame = NSRect(origin: .zero, size: Self.size)
         panel.contentView = host
@@ -202,7 +219,6 @@ final class MiniRecorderPanel: NSPanel {
 
 struct MiniRecorderView: View {
     @ObservedObject var model: ContentViewModel
-    @ObservedObject var meter: RecordingMeter
     @ObservedObject private var microphones = MicrophoneService.shared
     @State private var isConfirmingDiscard = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -302,19 +318,14 @@ struct MiniRecorderView: View {
                         Text("Paused")
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.orange)
+                            .accessibilityHidden(true)
                     }
-                    Text(RecordingStatusLine.clock(meter.seconds))
-                        .font(LS.timer)
-                        .foregroundStyle(phase == .paused ? Color.secondary : Color.primary)
+                    RecordingClock(meter: model.meter, isPaused: phase == .paused, isStarting: model.isSlowToStart)
                 }
                 .fixedSize()
-                LevelMeter(levels: Array(meter.levels.suffix(22)), height: 14,
-                           tint: phase == .paused ? Color.secondary : LS.record)
+                WaveformView(meter: model.meter, bars: 22, height: 14, isPaused: phase == .paused)
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(phase == .paused
-                ? String(localized: "Paused, \(RecordingStatusLine.clock(meter.seconds)) recorded")
-                : String(localized: "Recording, \(RecordingStatusLine.clock(meter.seconds))"))
             Spacer(minLength: 4)
 
             Button { model.togglePause() } label: {
@@ -430,18 +441,9 @@ struct MiniRecorderView: View {
 
 /// Pulsing red dot shown while recording (static with Reduce Motion).
 struct RecordingDot: View {
-    @State private var isDim = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
-        Circle()
-            .fill(LS.record)
+        PulsingFill(color: .systemRed)
             .frame(width: 7, height: 7)
-            .opacity(isDim ? 0.35 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { isDim = true }
-            }
             .accessibilityHidden(true)
     }
 }

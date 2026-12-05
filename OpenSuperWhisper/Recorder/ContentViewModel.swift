@@ -4,28 +4,26 @@ import Combine
 import Foundation
 import SwiftUI
 
-/// Live values of the running recording (elapsed time, input level). Kept out of
-/// ContentViewModel so that ticking 15 times a second only redraws the small
-/// recorder views, not the whole note list.
+/// Live values of the running recording. Kept out of ContentViewModel so that a
+/// ticking clock only redraws the clock, not the whole note list.
+///
+/// - `seconds` is published once a second (what the clock shows).
+/// - The input levels are not published at all: the waveform strips take
+///   them from `waveform` themselves.
 @MainActor
 final class RecordingMeter: ObservableObject {
-    static let barCount = 28
+    /// Whole seconds recorded (pauses excluded).
     @Published private(set) var seconds: TimeInterval = 0
-    @Published private(set) var levels: [Float] = Array(repeating: 0, count: barCount)
+    let waveform = WaveformFeed()
 
-    func update(seconds: TimeInterval, level: Float?) {
-        if Int(seconds * 10) != Int(self.seconds * 10) { self.seconds = seconds }
-        if let level {
-            var next = levels
-            next.removeFirst()
-            next.append(level)
-            levels = next
-        }
+    func update(seconds: TimeInterval) {
+        let whole = max(0, seconds).rounded(.down)
+        if whole != self.seconds { self.seconds = whole }
     }
 
     func reset() {
         seconds = 0
-        levels = Array(repeating: 0, count: Self.barCount)
+        waveform.reset()
     }
 }
 
@@ -39,6 +37,10 @@ class ContentViewModel: ObservableObject {
 
     @Published var state: RecordingState = .idle
     @Published private(set) var isPaused = false
+    /// The microphone has not delivered audio a moment after Record was pressed
+    /// (macOS audio can take a second or two to wake up): the recorder says
+    /// "Starting…" instead of sitting on 0:00.
+    @Published private(set) var isSlowToStart = false
     @Published var isBlinking = false
     @Published var recorder: AudioRecorder = .shared
     @Published var transcriptionService = TranscriptionService.shared
@@ -54,6 +56,11 @@ class ContentViewModel: ObservableObject {
     /// offered as "Open" in the mini recorder).
     @Published private(set) var lastSavedRecordingID: UUID?
 
+    #if DEBUG
+    /// Opens a note the way a finished recording does (measurement harness).
+    func debugOpen(_ id: UUID) { lastSavedRecordingID = id }
+    #endif
+
     let meter = RecordingMeter()
 
     @Published private(set) var loadingError: String?
@@ -65,8 +72,8 @@ class ContentViewModel: ObservableObject {
     private(set) var currentSearchQuery = ""
     private var recordingSessionID: UUID?
     private var recordingStartedAt: Date?
-    private var meterTimer: Timer?
     private var startWatchdog: Task<Void, Never>?
+    private var slowStartHint: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
 
     init(fetchPage: ((String, Int, Int) async throws -> [Recording])? = nil) {
@@ -76,6 +83,11 @@ class ContentViewModel: ObservableObject {
             }
             return try await RecordingStore.shared.searchRecordingsAsync(query: query, limit: limit, offset: offset)
         }
+        // The recorder says when it has new input levels; nothing polls for them.
+        recorder.onLevels = { [weak self] in
+            MainActor.assumeIsolated { self?.showNewLevels() }
+        }
+
         recorder.$startFailure
             .compactMap { $0 }
             .sink { [weak self] failure in
@@ -101,7 +113,8 @@ class ContentViewModel: ObservableObject {
             .sink { [weak self] isRecording in
                 guard let self = self else { return }
                 if isRecording && self.recorder.isRecording && RecordingSessionController.shared.isCapturing && self.state != .decoding {
-                    self.state = .recording
+                    self.clearSlowStartHint()
+                    if self.state != .recording { self.state = .recording }
                     self.startMeter()
                 } else if !isRecording && !self.recorder.isRecording && self.state == .recording {
                     self.state = .idle
@@ -254,6 +267,7 @@ class ContentViewModel: ObservableObject {
 
     func resetAfterRecordingFailure() {
         startWatchdog?.cancel()
+        clearSlowStartHint()
         RecordingSessionController.shared.finish(recordingSessionID)
         recordingSessionID = nil
         state = .idle
@@ -264,7 +278,7 @@ class ContentViewModel: ObservableObject {
 
     /// Injectable for tests.
     static var microphoneAuthorization: () -> AVAuthorizationStatus = {
-        AVCaptureDevice.authorizationStatus(for: .audio)
+        MicrophoneAccess.shared.status
     }
 
     func startRecording(origin: Origin = .mainWindow) {
@@ -306,11 +320,52 @@ class ContentViewModel: ObservableObject {
 
         recorder.startRecording(sessionID: id)
         watchStart(of: id)
+        hintIfSlowToStart(id)
+        // Hold-to-record notes are short: have the speech model ready when the
+        // key is released. Other recordings load it when they stop.
+        if AppPreferences.shared.holdToRecord { loadSpeechModelSoon(for: id) }
 
-        // The mini recorder follows every recording (it can be hidden).
+        // The mini recorder follows every recording (it can be hidden). It is
+        // shown on the next turn of the run loop, so the button that was just
+        // pressed changes to Stop first.
         if AppPreferences.shared.showMiniRecorderWhileRecording {
-            MiniRecorder.shared.show()
+            DispatchQueue.main.async {
+                guard self.recordingSessionID == id else { return }
+                MiniRecorder.shared.show()
+            }
         }
+    }
+
+    /// The speech model is let go while the app is idle, and loading the
+    /// default one takes almost four seconds of a full CPU core. Normally
+    /// that happens when a recording stops (`saveRecording`), next to the
+    /// transcription it is needed for, so that recording itself stays light
+    /// however long it runs. With hold-to-record the notes are a few seconds
+    /// long and the wait would show: there it is loaded in the background a
+    /// moment after the start (not at the key press, where it would compete
+    /// with the microphone waking up).
+    private func loadSpeechModelSoon(for sessionID: UUID) {
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard let self, self.recordingSessionID == sessionID else { return }
+            self.transcriptionService.ensureEngineLoaded()
+        }
+    }
+
+    private func hintIfSlowToStart(_ sessionID: UUID) {
+        clearSlowStartHint()
+        slowStartHint = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            guard let self, !Task.isCancelled, self.recordingSessionID == sessionID,
+                  self.state == .recording, !self.recorder.isRecording else { return }
+            self.isSlowToStart = true
+        }
+    }
+
+    private func clearSlowStartHint() {
+        slowStartHint?.cancel()
+        slowStartHint = nil
+        if isSlowToStart { isSlowToStart = false }
     }
 
     func pauseRecording() {
@@ -350,8 +405,12 @@ class ContentViewModel: ObservableObject {
     }
 
     private func saveRecording() {
+        // The speech model is let go while idle: start loading it now, while
+        // the recording is being stopped and saved.
+        transcriptionService.ensureEngineLoaded()
         state = .decoding
         isPaused = false
+        clearSlowStartHint()
         stopMeter()
         let startedAt = recordingStartedAt ?? Date()
         recordingStartedAt = nil
@@ -454,23 +513,20 @@ class ContentViewModel: ObservableObject {
 
     // MARK: - Meter
 
-    private func startMeter() {
-        guard meterTimer == nil else { return }
-        let timer = Timer(timeInterval: 1.0 / 15.0, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                let stats = self.recorder.liveStats()
-                self.meter.update(seconds: stats.seconds, level: self.isPaused ? 0 : stats.level)
-            }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        meterTimer = timer
+    /// New audio arrived (about ten times a second): hands the waveform its
+    /// bars and moves the clock, which publishes only when the second changes.
+    /// There is no timer: while paused or idle nothing runs at all.
+    private func showNewLevels() {
+        let levels = recorder.drainLevels()
+        guard hasActiveSession else { return }
+        meter.waveform.receive(levels)
+        meter.update(seconds: recorder.liveStats().seconds)
     }
 
+    private func startMeter() {}
+
     private func stopMeter() {
-        meterTimer?.invalidate()
-        meterTimer = nil
-        isBlinking = false
+        if isBlinking { isBlinking = false }
     }
 }
 

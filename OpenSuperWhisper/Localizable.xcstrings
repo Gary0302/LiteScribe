@@ -328,16 +328,6 @@
         }
       }
     },
-    "Add a note…": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新增筆記…"
-          }
-        }
-      }
-    },
     "Add key points, questions or to-dos": {
       "localizations": {
         "zh-Hant": {
@@ -618,6 +608,26 @@
         }
       }
     },
+    "Bold": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗體"
+          }
+        }
+      }
+    },
+    "Bold (⌘B)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗體（⌘B）"
+          }
+        }
+      }
+    },
     "Built-in": {
       "localizations": {
         "zh-Hant": {
@@ -884,16 +894,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "關閉（Esc）"
-          }
-        }
-      }
-    },
-    "Collapse My Notes": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "收合我的筆記"
           }
         }
       }
@@ -1674,16 +1674,6 @@
         }
       }
     },
-    "Expand My Notes": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "展開我的筆記"
-          }
-        }
-      }
-    },
     "Expanded": {
       "localizations": {
         "zh-Hant": {
@@ -1880,16 +1870,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "修正中英文之間的空格"
-          }
-        }
-      }
-    },
-    "Fold My Notes to one line": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "將我的筆記收合成一行"
           }
         }
       }
@@ -2110,6 +2090,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "數值越高，輸出越隨機"
+          }
+        }
+      }
+    },
+    "Highlight": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢光標記"
+          }
+        }
+      }
+    },
+    "Highlight (⇧⌘H)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢光標記（⇧⌘H）"
           }
         }
       }
@@ -2354,6 +2354,16 @@
         }
       }
     },
+    "Jump Audio to Here (%@)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊跳至這裡（%@）"
+          }
+        }
+      }
+    },
     "Keep as transcribed": {
       "localizations": {
         "zh-Hant": {
@@ -2583,6 +2593,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "立陶宛文"
+          }
+        }
+      }
+    },
+    "Loading speech model… %lld%%": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在載入語音模型⋯ %lld%%"
           }
         }
       }
@@ -2937,16 +2957,6 @@
         }
       }
     },
-    "My notes": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我的筆記"
-          }
-        }
-      }
-    },
     "New Recording": {
       "localizations": {
         "zh-Hant": {
@@ -3137,22 +3147,22 @@
         }
       }
     },
+    "No speech was detected in this part of the recording.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這一段錄音沒有偵測到語音。"
+          }
+        }
+      }
+    },
     "No speech was detected in this recording.": {
       "localizations": {
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "這段錄音中沒有偵測到語音。"
-          }
-        }
-      }
-    },
-    "No transcript": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "沒有逐字稿"
           }
         }
       }
@@ -3303,6 +3313,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有可轉錄的內容"
+          }
+        }
+      }
+    },
+    "Nothing was changed": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有變更"
           }
         }
       }
@@ -4130,6 +4150,26 @@
         }
       }
     },
+    "Remove Bold": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除粗體"
+          }
+        }
+      }
+    },
+    "Remove Highlight": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除螢光標記"
+          }
+        }
+      }
+    },
     "Removes both audio files and their transcriptions from history": {
       "localizations": {
         "zh-Hant": {
@@ -4186,16 +4226,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "取代為"
-          }
-        }
-      }
-    },
-    "Replace your edited translation?": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "要取代你編輯過的翻譯嗎？"
           }
         }
       }
@@ -4520,16 +4550,6 @@
         }
       }
     },
-    "Show My Notes": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示我的筆記"
-          }
-        }
-      }
-    },
     "Show Note in Finder": {
       "localizations": {
         "zh-Hant": {
@@ -4630,16 +4650,6 @@
         }
       }
     },
-    "Side by Side": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "對照"
-          }
-        }
-      }
-    },
     "Single Modifier Key": {
       "localizations": {
         "zh-Hant": {
@@ -4696,6 +4706,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "下載檔案最小；長錄音中可能漏掉英文部分"
+          }
+        }
+      }
+    },
+    "Smooth recording animation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流暢的錄音動畫"
           }
         }
       }
@@ -4786,6 +4806,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始錄音（空白鍵）"
+          }
+        }
+      }
+    },
+    "Starting…": {
+      "comment": "Shown instead of the elapsed time while the microphone is still starting.",
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在啟動…"
           }
         }
       }
@@ -5070,6 +5101,16 @@
         }
       }
     },
+    "The waveform glides and the red dot pulses. Turn it off to save power: the bars then move one at a time": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "波形平滑滑動、紅點緩緩閃爍。關閉可省電：長條改為一格一格前進"
+          }
+        }
+      }
+    },
     "Their recordings are deleted and their Markdown files are moved to the Trash. You can undo right after.": {
       "localizations": {
         "zh-Hant": {
@@ -5160,6 +5201,16 @@
         }
       }
     },
+    "This part could not be transcribed again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這一段無法重新轉錄"
+          }
+        }
+      }
+    },
     "This recording could not be transcribed. Use Transcribe Again in the ⋯ menu.": {
       "localizations": {
         "zh-Hant": {
@@ -5230,6 +5281,16 @@
         }
       }
     },
+    "Transcribe Again to Add Timestamps": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄以加入時間戳"
+          }
+        }
+      }
+    },
     "Transcribe again?": {
       "localizations": {
         "zh-Hant": {
@@ -5240,12 +5301,42 @@
         }
       }
     },
+    "Transcribe the whole recording again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄整段錄音"
+          }
+        }
+      }
+    },
+    "Transcribe This Part Again (%@–%@)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄這一段（%@–%@）"
+          }
+        }
+      }
+    },
     "Transcribe this recording again?": {
       "localizations": {
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
             "value": "要重新轉錄這段錄音嗎？"
+          }
+        }
+      }
+    },
+    "Transcribe Whole Note Again": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新轉錄整篇筆記"
           }
         }
       }
@@ -5286,6 +5377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在背景轉錄"
+          }
+        }
+      }
+    },
+    "Transcribing this part again… %lld%%": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在重新轉錄這一段⋯ %lld%%"
           }
         }
       }
@@ -5336,6 +5437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "逐字稿已手動編輯"
+          }
+        }
+      }
+    },
+    "Transcript with translation": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字稿與翻譯"
           }
         }
       }
@@ -5803,46 +5914,6 @@
         }
       }
     },
-    "You can write your notes meanwhile.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這段時間可以先寫筆記。"
-          }
-        }
-      }
-    },
-    "Your changes to the translation will be replaced.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你對翻譯所做的修改將被取代。"
-          }
-        }
-      }
-    },
-    "Your corrections to the transcript will be replaced. Your notes and translation are kept.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你對逐字稿的修正會被取代。你的筆記和翻譯會保留。"
-          }
-        }
-      }
-    },
-    "Your own notes, key points or questions about this recording. They are saved in the Markdown note under “My Notes” and kept when you transcribe again.": {
-      "localizations": {
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "寫下這段錄音的筆記、重點或問題。它們會存在 Markdown 筆記的「我的筆記」段落，重新轉錄時也會保留。"
-          }
-        }
-      }
-    },
     "anywhere": {
       "localizations": {
         "zh-Hant": {
@@ -5949,6 +6020,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "即可開始或停止錄音"
+          }
+        }
+      }
+    },
+    "Your corrections to the transcript will be replaced. The translation is kept.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你對逐字稿的修正會被取代。翻譯會保留。"
           }
         }
       }

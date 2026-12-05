@@ -21,9 +21,10 @@ private final class PreparingWhisperEngine: WhisperEngine {
         if let preparationError { throw preparationError }
     }
 
-    override func transcribeAudio(url: URL, settings: Settings) async throws -> String {
+    // The service asks for the detailed result (text and segment times).
+    override func transcribeAudioDetailed(url: URL, settings: Settings) async throws -> DetailedTranscription {
         decodeCount += 1
-        return "prepared text"
+        return DetailedTranscription(text: "prepared text", segments: [])
     }
 }
 

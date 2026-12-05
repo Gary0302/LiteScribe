@@ -101,27 +101,31 @@ struct PressableStyle: ButtonStyle {
 struct QuietButtonStyle: ButtonStyle {
     var minSize: CGFloat = 28
     var horizontalPadding: CGFloat = 0
+    /// Lit: what is selected already has it (the highlighter, bold).
+    var isOn = false
 
     func makeBody(configuration: Configuration) -> some View {
-        QuietButtonBody(configuration: configuration, minSize: minSize, horizontalPadding: horizontalPadding)
+        QuietButtonBody(configuration: configuration, minSize: minSize, horizontalPadding: horizontalPadding, isOn: isOn)
     }
 
     private struct QuietButtonBody: View {
         let configuration: ButtonStyleConfiguration
         let minSize: CGFloat
         let horizontalPadding: CGFloat
+        let isOn: Bool
         @State private var isHovering = false
         @Environment(\.isEnabled) private var isEnabled
 
         var body: some View {
             configuration.label
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(isEnabled ? Color.primary.opacity(0.72) : Color.primary.opacity(0.25))
+                .foregroundStyle(isOn && isEnabled ? LS.accent : (isEnabled ? Color.primary.opacity(0.72) : Color.primary.opacity(0.25)))
                 .padding(.horizontal, horizontalPadding)
                 .frame(minWidth: minSize, minHeight: minSize)
                 .background(
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(configuration.isPressed ? LS.pressedFill : (isHovering && isEnabled ? LS.hoverFill : .clear))
+                        .fill(isOn && isEnabled ? LS.accent.opacity(configuration.isPressed ? 0.24 : 0.14)
+                              : (configuration.isPressed ? LS.pressedFill : (isHovering && isEnabled ? LS.hoverFill : .clear)))
                 )
                 .contentShape(Rectangle())
                 .scaleEffect(configuration.isPressed ? 0.97 : 1)
@@ -207,27 +211,6 @@ struct RoundControl: View {
             .background(Circle().fill(LS.subtleFill))
             .overlay(Circle().strokeBorder(LS.hairline))
             .contentShape(Circle())
-    }
-}
-
-/// Live input level as a row of bars, newest on the right.
-struct LevelMeter: View {
-    let levels: [Float]
-    var barWidth: CGFloat = 2.5
-    var spacing: CGFloat = 2
-    var height: CGFloat = 18
-    var tint: Color = LS.record
-
-    var body: some View {
-        HStack(alignment: .center, spacing: spacing) {
-            ForEach(Array(levels.enumerated()), id: \.offset) { _, level in
-                Capsule()
-                    .fill(tint.opacity(0.85))
-                    .frame(width: barWidth, height: max(barWidth, CGFloat(level) * height))
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
     }
 }
 

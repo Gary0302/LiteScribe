@@ -69,35 +69,20 @@ final class DeletionCenter: ObservableObject {
 }
 
 extension Recording {
-    /// The user's title, else the imported file's name, else the first words of
-    /// the transcript (like Apple Notes), else "New Recording".
+    /// The user's title; until there is one, the automatic title.
     var displayTitle: String {
         let custom = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !custom.isEmpty { return custom }
+        return custom.isEmpty ? automaticTitle : custom
+    }
+
+    /// What a note is called until the user names it: the imported file's
+    /// name, else the date and time it was recorded.
+    var automaticTitle: String {
         if let source = NoteExporter.importedSourceURL(for: self) {
             let cleaned = Self.cleanedSourceTitle(source.deletingPathExtension().lastPathComponent)
             if !cleaned.isEmpty { return cleaned }
         }
-        if status == .completed, let line = Self.firstSentence(of: transcription) { return line }
-        return String(localized: "New Recording")
-    }
-
-    /// True when the title comes from the transcript's first words.
-    var isTitleFromTranscript: Bool {
-        title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && NoteExporter.importedSourceURL(for: self) == nil
-            && status == .completed && Self.firstSentence(of: transcription) != nil
-    }
-
-    /// One line of preview text under the title.
-    var previewText: String {
-        var text = transcription.trimmingCharacters(in: .whitespacesAndNewlines)
-        if isTitleFromTranscript, let first = Self.firstSentence(of: text), text.hasPrefix(first) {
-            text = String(text.dropFirst(first.count))
-        }
-        return text
-            .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters))
-            .replacingOccurrences(of: "\n", with: " ")
+        return timestamp.formatted(date: .abbreviated, time: .shortened)
     }
 
     /// "2026-09-02 09-15-40 Title [1F2E3D4C]" → "Title".
@@ -110,22 +95,5 @@ extension Recording {
             result.removeSubrange(range)
         }
         return result.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    static func firstSentence(of text: String, maxLength: Int = 48) -> String? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return nil }
-        let terminators: Set<Character> = ["。", "！", "？", ".", "!", "?", "\n", "，", ","]
-        var sentence = ""
-        for character in trimmed {
-            if terminators.contains(character) {
-                if sentence.count >= 4 { break }
-                if character == "\n" { if !sentence.isEmpty { break } else { continue } }
-            }
-            sentence.append(character)
-            if sentence.count >= maxLength { sentence += "…"; break }
-        }
-        let result = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
-        return result.isEmpty ? nil : result
     }
 }

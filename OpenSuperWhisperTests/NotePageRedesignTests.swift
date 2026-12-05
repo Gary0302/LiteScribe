@@ -115,11 +115,6 @@ final class NotePageRedesignTests: XCTestCase {
         XCTAssertGreaterThan(TranslationPanel.chunks(of: text).count, 1)
     }
 
-    func testFingerprintIsStable() {
-        XCTAssertEqual(TranslationController.fingerprint("abc"), TranslationController.fingerprint("abc"))
-        XCTAssertNotEqual(TranslationController.fingerprint("abc"), TranslationController.fingerprint("abd"))
-    }
-
     // MARK: Find & replace
 
     func testFindMatchesCJKAndIgnoresCaseByDefault() {
@@ -153,12 +148,12 @@ final class NotePageRedesignTests: XCTestCase {
     @MainActor
     func testReplaceAllIsOneUndoStep() throws {
         let host = UndoHost()
-        let textView = NSTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        let textView = LSTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
         textView.allowsUndo = true
         textView.delegate = host
         textView.string = "分配 sample 分配 分配"
         let ranges = FindMatcher.ranges(of: "分配", in: textView.string)
-        XCTAssertTrue(TextViewHandle.replaceAll(in: textView, ranges: ranges, with: "分布"))
+        XCTAssertTrue(textView.replaceAll(ranges, with: "分布"))
         XCTAssertEqual(textView.string, "分布 sample 分布 分布")
         XCTAssertTrue(host.undoManager.canUndo)
         host.undoManager.undo()
@@ -167,10 +162,10 @@ final class NotePageRedesignTests: XCTestCase {
 
     @MainActor
     func testReplaceAllRefusesReadOnlyText() {
-        let textView = NSTextView()
+        let textView = LSTextView()
         textView.string = "分配"
         textView.isEditable = false
-        XCTAssertFalse(TextViewHandle.replaceAll(in: textView, ranges: [NSRange(location: 0, length: 2)], with: "x"))
+        XCTAssertFalse(textView.replaceAll([NSRange(location: 0, length: 2)], with: "x"))
         XCTAssertEqual(textView.string, "分配")
     }
 
@@ -199,6 +194,7 @@ final class NotePageRedesignTests: XCTestCase {
     func testSingleAndDoubleLineBreaksBothReadAsOneBlankLine() {
         let styler = ParagraphStyler()
         styler.configure(font: .monospacedSystemFont(ofSize: 17, weight: .regular), lineHeight: 1.65, paragraphSpacing: 1)
+        styler.isEnabled = true
         XCTAssertEqual(styler.tight.minimumLineHeight, 28)
         XCTAssertEqual(styler.spaced.paragraphSpacing, 28)
 
@@ -215,11 +211,11 @@ final class NotePageRedesignTests: XCTestCase {
 
     func testAutoGrowingHeightUsesFixedLines() {
         let font = NSFont.systemFont(ofSize: 13.5)
-        let one = PlainTextEditor.contentHeight("", width: 400, font: font, lineHeight: 1.5)
-        let three = PlainTextEditor.contentHeight("a\nb\nc", width: 400, font: font, lineHeight: 1.5)
+        let one = NoteTextEditor.contentHeight("", width: 400, font: font, lineHeight: 1.5)
+        let three = NoteTextEditor.contentHeight("a\nb\nc", width: 400, font: font, lineHeight: 1.5)
         XCTAssertEqual(one, 20)
         XCTAssertEqual(three, 60)
-        XCTAssertEqual(PlainTextEditor.contentHeight("a\n", width: 400, font: font, lineHeight: 1.5), 40)
+        XCTAssertEqual(NoteTextEditor.contentHeight("a\n", width: 400, font: font, lineHeight: 1.5), 40)
     }
 }
 

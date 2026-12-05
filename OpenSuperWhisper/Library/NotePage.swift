@@ -12,9 +12,6 @@ struct NotePage: View {
     @StateObject private var translator = TranslationController()
     @StateObject private var counter = StatsCounter()
     @State private var tab: Tab = .transcript
-    /// In Side by Side, the column you last typed in (find works on it).
-    @State private var activeEditor: Editor = .transcript
-    @State private var isConfirmingRetranslate = false
     @FocusState private var focus: Field?
     @Namespace private var tabUnderline
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -22,18 +19,15 @@ struct NotePage: View {
     @AppStorage(NoteTextStyle.sizeKey) private var fontSize = NoteTextStyle.defaultSize
 
     enum Tab: Hashable, CaseIterable {
-        case transcript, translation, sideBySide
+        case transcript, translation
 
         var title: String {
             switch self {
             case .transcript: return String(localized: "Transcript")
             case .translation: return String(localized: "Translation")
-            case .sideBySide: return String(localized: "Side by Side")
             }
         }
     }
-
-    enum Editor { case transcript, translation }
 
     private enum Field: Hashable { case title }
 
@@ -43,6 +37,10 @@ struct NotePage: View {
         _model = StateObject(wrappedValue: NoteEditorModel(recording: recording))
     }
 
+    /// What the highlighter and bold buttons act on. (Not observed here: only
+    /// the two buttons are drawn again when the selection gains or loses a mark.)
+    @State private var marking = MarkButtons()
+
     init(model: NoteEditorModel) {
         _model = StateObject(wrappedValue: model)
     }
@@ -51,13 +49,8 @@ struct NotePage: View {
 
     private var column: CGFloat { NoteTextStyle.column }
     private var gutter: CGFloat { NoteTextStyle.gutter }
-    /// Side by Side: two reading columns with narrower gutters, so both keep
-    /// the full 580 pt measure beside an open sidebar on a 1512 pt screen
-    /// (and do not re-wrap while the sidebar slides).
-    private var paneGutter: CGFloat { 20 }
-    private var sideBySideWidth: CGFloat { 2 * (column + 2 * paneGutter) + 1 }
-    /// The header never moves between tabs; Side by Side widens only the text below it.
     private var headerWidth: CGFloat { column }
+    private var hasTranslation: Bool { !model.sentenceTranslations.pairs.isEmpty }
 
     private var textFont: NSFont {
         (NoteTextFont(rawValue: fontName) ?? .monospaced).font(size: CGFloat(fontSize))
@@ -89,7 +82,8 @@ struct NotePage: View {
             translator.attach(model)
             wireHandles()
             attachFind()
-            counter.update(activeText)
+            marking.attach(model.transcriptHandle)
+            counter.update(model.transcript)
             #if DEBUG
             applyDebugArguments()
             #endif
@@ -98,27 +92,13 @@ struct NotePage: View {
             translator.cancel()
             model.close()
         }
-        .onChange(of: tab) { _, _ in
-            attachFind()
-            counter.update(activeText)
+        .onChange(of: tab) { _, new in
+            // A note that has no translation yet shows no text to search in there.
+            if new == .translation, !hasTranslation { find.close() } else { attachFind() }
         }
-        .onChange(of: activeEditor) { _, _ in
-            attachFind()
-            counter.update(activeText)
-        }
-        .onChange(of: model.transcript) { _, _ in counter.update(activeText) }
-        .onChange(of: model.translation) { _, _ in counter.update(activeText) }
+        // (Both tabs show the note itself: the count is the note's on either.)
+        .onChange(of: model.transcript) { _, _ in counter.update(model.transcript) }
         .onReceive(NotificationCenter.default.publisher(for: .focusNoteTitle)) { _ in focus = .title }
-        .confirmationDialog(
-            String(localized: "Replace your edited translation?"),
-            isPresented: $isConfirmingRetranslate,
-            titleVisibility: .visible
-        ) {
-            Button("Retranslate", role: .destructive) { translator.translate() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your changes to the translation will be replaced.")
-        }
     }
 
     // MARK: Header
@@ -130,7 +110,6 @@ struct NotePage: View {
             if let player = model.player, player.isAvailable {
                 AudioBar(player: player)
             }
-            NotesLine(text: $model.annotation)
             tabBar
                 .padding(.top, 4)
             if find.isVisible {
@@ -161,8 +140,12 @@ struct NotePage: View {
                 .focused($focus, equals: .title)
                 .onSubmit { focus = nil }
                 .onChange(of: focus) { _, field in
+                    let automatic = model.recording.automaticTitle
                     if field == .title && model.title.isEmpty {
-                        model.title = model.recording.displayTitle
+                        model.title = automatic
+                    } else if field != .title && model.title.trimmingCharacters(in: .whitespacesAndNewlines) == automatic {
+                        // Left as it was: still the automatic title, not one the user chose.
+                        model.title = ""
                     }
                 }
                 .accessibilityLabel("Title")
@@ -229,8 +212,18 @@ struct NotePage: View {
                 .buttonStyle(TabButtonStyle(isSelected: tab == item, underline: tabUnderline))
                 .accessibilityAddTraits(tab == item ? .isSelected : [])
             }
-            Spacer(minLength: 8)
-            tools
+            // The tools take what is left of the row, and choose between their
+            // two forms at that width only. Left to itself, ViewThatFits is also
+            // asked what the page's smallest size would be on every frame of a
+            // resize, picks the compact row for that answer and the full one for
+            // the real layout, and so builds and throws away a row of buttons
+            // on each frame while the sidebar slides. Measured on a 120 Hz
+            // display: beside a Spacer, hiding the sidebar drew about 25 of its
+            // 31 frames (8 of the first 12); this way about 28 (10 to 11).
+            GeometryReader { proxy in
+                tools.frame(width: proxy.size.width, height: proxy.size.height, alignment: .trailing)
+            }
+            .frame(minWidth: 8)
         }
         .frame(height: 32)
     }
@@ -249,29 +242,41 @@ struct NotePage: View {
         HStack(spacing: 2) {
             switch tab {
             case .transcript:
+                markupButtons
+                if !compact, !model.recording.isTextImport { transcribeAgainButton }
                 findButton
                 cleanUpMenu
             case .translation:
-                translationTools(compact: compact)
-                if !model.translation.isEmpty { findButton }
-            case .sideBySide:
-                findButton
-                cleanUpMenu
-                if !model.translation.isEmpty {
-                    if !compact {
-                        Rectangle().fill(LS.hairline).frame(width: 1, height: 16).padding(.horizontal, 6)
-                    }
-                    translationTools(compact: compact)
+                if hasTranslation {
+                    markupButtons
+                    findButton
                 }
+                translationTools(compact: compact)
             }
         }
         .fixedSize()
     }
 
+    /// Highlight and bold: what is selected gets the mark, or loses it.
+    @ViewBuilder
+    private var markupButtons: some View {
+        MarkButton(marking: marking, kind: .highlight, isLocked: model.isLocked)
+        MarkButton(marking: marking, kind: .bold, isLocked: model.isLocked)
+    }
+
+    private var transcribeAgainButton: some View {
+        Button { TranscribeAgain.request(model.recording) } label: {
+            Image(systemName: "arrow.clockwise").font(.system(size: 12.5, weight: .medium))
+        }
+        .buttonStyle(QuietButtonStyle())
+        .disabled(model.isLocked)
+        .help("Transcribe the whole recording again")
+        .accessibilityLabel("Transcribe Again")
+    }
+
     private var findButton: some View {
         Button {
-            attachFind()
-            find.open(replace: false)
+            openFind(replace: false)
         } label: {
             Image(systemName: "magnifyingglass").font(.system(size: 12.5, weight: .medium))
         }
@@ -312,7 +317,7 @@ struct NotePage: View {
     /// "English ▾ · Retranslate · ⋯" once a translation exists; progress while translating.
     @ViewBuilder
     private func translationTools(compact: Bool) -> some View {
-        if translator.isBusy && !model.translation.isEmpty {
+        if translator.isBusy && hasTranslation {
             if compact {
                 Text(translator.progress.formatted(.percent.precision(.fractionLength(0))))
                     .font(.system(size: 12).monospacedDigit())
@@ -326,7 +331,7 @@ struct NotePage: View {
             } else {
                 TranslationProgressRow(controller: translator, showsBar: false)
             }
-        } else if !model.translation.isEmpty {
+        } else if hasTranslation {
             if !compact {
                 TargetLanguageMenu(controller: translator) { _ in requestRetranslate() }
                 Button("Retranslate") { requestRetranslate() }
@@ -356,7 +361,10 @@ struct NotePage: View {
                 }
                 Button("Copy Translation") { copy(model.translation) }
                 Divider()
-                Button("Delete Translation") { model.translationHandle.apply { _ in "" } }
+                Button("Delete Translation") {
+                    model.setSentenceTranslations(SentenceTranslations())
+                    model.translation = ""
+                }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.system(size: 12.5, weight: .medium))
@@ -371,12 +379,10 @@ struct NotePage: View {
         }
     }
 
+    /// Every sentence again (the translations are the machine's own: there
+    /// is nothing of yours to lose).
     private func requestRetranslate() {
-        if TranslationController.isEdited(model.translation, for: model.id) {
-            isConfirmingRetranslate = true
-        } else {
-            translator.translate()
-        }
+        translator.translate(force: true)
     }
 
     // MARK: Content
@@ -388,30 +394,19 @@ struct NotePage: View {
             transcriptPane(inset: gutter)
         case .translation:
             translationPane(compact: false, inset: gutter)
-        case .sideBySide:
-            // Plain stack in one hosting view: both columns are opaque pages
-            // (HSplitView hosted each pane in its own transparent NSHostingView).
-            HStack(spacing: 0) {
-                transcriptPane(inset: paneGutter)
-                Rectangle().fill(LS.hairline).frame(width: 1)
-                translationPane(compact: true, inset: paneGutter)
-            }
-            .frame(maxWidth: sideBySideWidth)
-            .frame(maxWidth: .infinity)
-            .background(LS.page)
         }
     }
 
     private func transcriptPane(inset: CGFloat) -> some View {
         VStack(spacing: 0) {
             if model.isLocked {
-                TranscribingBanner(recording: model.recording)
+                TranscribingBanner(recording: model.recording, isPartial: model.partial != nil)
                     .frame(maxWidth: column)
                     .padding(.horizontal, inset)
                     .padding(.top, 14)
             }
-            PlainTextEditor(
-                text: $model.transcript,
+            NoteTextEditor(
+                note: Binding(get: { model.content }, set: { model.typed($0) }),
                 isEditable: !model.isLocked,
                 handle: model.transcriptHandle,
                 font: textFont,
@@ -429,7 +424,7 @@ struct NotePage: View {
 
     private func translationPane(compact: Bool, inset: CGFloat) -> some View {
         VStack(spacing: 0) {
-            if translator.isBusy && !model.translation.isEmpty {
+            if translator.isBusy && hasTranslation {
                 ThinProgressBar(value: translator.progress).frame(height: 2)
             }
             TranslationPanel(
@@ -472,35 +467,28 @@ struct NotePage: View {
         return parts.joined(separator: " · ")
     }
 
-    private var activeText: String {
-        switch tab {
-        case .transcript: return model.transcript
-        case .translation: return model.translation
-        case .sideBySide: return activeEditor == .translation ? model.translation : model.transcript
-        }
-    }
 
     // MARK: Find wiring
 
     private func wireHandles() {
-        model.transcriptHandle.onFocus = { activeEditor = .transcript }
-        model.translationHandle.onFocus = { activeEditor = .translation }
         let find = self.find
-        for handle in [model.transcriptHandle, model.translationHandle] {
-            handle.onFindCommand = { [weak find] command in find?.perform(command) }
-        }
+        let handle = model.transcriptHandle
+        handle.onFindCommand = { [weak find] command in find?.perform(command) }
+        handle.onSelectionChange = { [marking] in marking.selectionChanged(in: handle) }
+        handle.audioTime = { [weak model] in model?.audioTime(at: $0) }
+        handle.playAudio = { [weak model] in model?.playAudio(from: $0) }
     }
 
-    private var activeHandle: TextViewHandle {
-        switch tab {
-        case .transcript: return model.transcriptHandle
-        case .translation: return model.translationHandle
-        case .sideBySide: return activeEditor == .translation ? model.translationHandle : model.transcriptHandle
-        }
-    }
+    private var activeHandle: TextViewHandle { model.transcriptHandle }
 
     private func attachFind() {
         find.attach(activeHandle)
+    }
+
+    private func openFind(replace: Bool) {
+        guard tab == .transcript || hasTranslation else { return }
+        attachFind()
+        find.open(replace: replace)
     }
 
     // MARK: Keyboard
@@ -509,9 +497,9 @@ struct NotePage: View {
     /// text. Not animated: keyboard actions happen instantly.
     private var keyboardShortcuts: some View {
         ZStack {
-            Button("") { attachFind(); find.open(replace: false) }
+            Button("") { openFind(replace: false) }
                 .keyboardShortcut("f", modifiers: .command)
-            Button("") { attachFind(); find.open(replace: true) }
+            Button("") { openFind(replace: true) }
                 .keyboardShortcut("f", modifiers: [.command, .option])
             Button("") { fontSize = NoteTextStyle.bigger(fontSize) }
                 .keyboardShortcut("=", modifiers: .command)
@@ -606,13 +594,13 @@ struct NotePage: View {
 
     #if DEBUG
     /// Launch arguments for screenshots without synthesized clicks:
-    /// `-LSDebugTab transcript|translation|sideBySide`, `-LSDebugFind <query>`,
+    /// `-LSDebugTab transcript|translation`, `-LSDebugFind <query>`,
     /// `-LSDebugFindReplace YES`, `-LSDebugReplace <text>`,
-    /// `-LSDebugNoteText <text>` (only with `-LSDebugNoSave YES`, nothing is saved),
-    /// `-LSDebugNoteCollapsed YES`, `-LSDebugDumpViews YES`.
+    /// `-LSDebugTranslation <sentence=translation|…>` (only with
+    /// `-LSDebugNoSave YES`, nothing is saved), `-LSDebugDumpViews YES`.
     /// The window showing this page.
     private var debugWindow: NSWindow? {
-        model.transcriptHandle.textView?.window ?? model.translationHandle.textView?.window
+        model.transcriptHandle.textView?.window
             ?? NSApp.windows.filter { $0.isVisible && !($0 is NSPanel) }.max { $0.frame.width < $1.frame.width }
     }
 
@@ -620,15 +608,131 @@ struct NotePage: View {
         let defaults = UserDefaults.standard
         switch defaults.string(forKey: "LSDebugTab") {
         case "translation": tab = .translation
-        case "sideBySide": tab = .sideBySide
         default: break
         }
-        if let text = defaults.string(forKey: "LSDebugNoteText"), defaults.bool(forKey: "LSDebugNoSave") {
-            model.annotation = text.replacingOccurrences(of: "\\n", with: "\n")
+        // In the note's editor: `-LSDebugSelectWords <words>` selects them and
+        // `-LSDebugPressTool highlight|bold` presses that button with a mouse
+        // event sent to this window. What the note then holds, once it has
+        // had time to save, is written to /tmp/ls-perf/press.txt.
+        if DebugAnchor.isWanted, DebugKeys.script == nil, let tool = defaults.string(forKey: "LSDebugPressTool") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                let words = defaults.string(forKey: "LSDebugSelectWords") ?? ""
+                @MainActor func around() -> String {
+                    let text = model.transcript as NSString
+                    let range = text.range(of: words)
+                    guard range.location != NSNotFound else { return "(words not found)" }
+                    let from = max(0, range.location - 6)
+                    return text.substring(with: NSRange(location: from, length: min(text.length - from, range.length + 12)))
+                }
+                if let view = model.transcriptHandle.textView {
+                    view.setSelectedRange((view.string as NSString).range(of: words))
+                    DebugAnchor.log("transcript before: \"\(around())\", editor is first responder \(view.window?.firstResponder === view)")
+                }
+                DebugAnchor.log("pressed \(tool): \(DebugAnchor.press(tool))")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    DebugAnchor.log("transcript after: \"\(around())\", save state \(model.saveState)")
+                }
+            }
         }
-        if let text = defaults.string(forKey: "LSDebugTranslation"), defaults.bool(forKey: "LSDebugNoSave") {
-            model.translation = text.replacingOccurrences(of: "\\n", with: "\n")
-            model.translationLanguage = "en"
+        // `-LSDebugKeys <steps>`: keys given to the note's editor (either tab)
+        // as key events (see DebugKeys); what happened is written to
+        // /tmp/ls-perf/press.txt.
+        if let script = DebugKeys.script {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                guard let view = model.transcriptHandle.textView else {
+                    DebugAnchor.log("keys: no transcript on screen")
+                    return
+                }
+                DebugKeys.run(script, on: view, current: { model.transcriptHandle.textView },
+                              setTab: { tab = $0 == "translation" ? .translation : .transcript },
+                              check: { "page == view: \(model.transcriptHandle.textView.map { $0.note == model.content } ?? false), "
+                                  + "\(model.content.marks.highlight.count) highlights, \((model.content.text as NSString).length) characters" }) {
+                    guard let view = model.transcriptHandle.textView else { return DebugAnchor.log("  NO TEXT VIEW AT THE END") }
+                    DebugAnchor.log("  the note: \(model.content.marks.highlight.count) highlighted and \(model.content.marks.bold.count) bold stretches, "
+                        + "the page holds what the view shows: \(model.content == view.note), save state \(model.saveState)")
+                    if view.styler?.isPage == true {
+                        DebugAnchor.log("  translations drawn \(TranslationLayoutFragment.debugDraws) times, \(Int(TranslationLayoutFragment.debugArea / 1000)) thousand square points; clip \(view.enclosingScrollView?.contentView.bounds ?? .zero), prepared \(view.preparedContentRect)")
+                    }
+                    if let words = defaults.string(forKey: "LSDebugHoverWords") {
+                        DebugAnchor.log("  pointer over “\(words)”: \(view.debugHover(words))")
+                    }
+                    if defaults.bool(forKey: "LSDebugDumpViews") {
+                        func tree(_ layer: CALayer, _ depth: Int) -> String {
+                            guard depth < 4 else { return "" }
+                            return String(repeating: "  ", count: depth) + "\(type(of: layer)) \(layer.frame) delegate \(layer.delegate.map { String(describing: type(of: $0)) } ?? "-") filter \(String(describing: layer.compositingFilter))\n"
+                                + (layer.sublayers ?? []).prefix(12).map { tree($0, depth + 1) }.joined()
+                        }
+                        DebugAnchor.log("  text view subviews: " + view.subviews.map { "\(type(of: $0)) \($0.frame)" }.joined(separator: "; "))
+                        if let layer = view.layer { DebugAnchor.log("  layers:\n" + tree(layer, 2)) }
+                    }
+                    // `-LSDebugPressTool highlight|bold`: then that button, pressed with the mouse.
+                    guard let tool = defaults.string(forKey: "LSDebugPressTool") else { return }
+                    DebugAnchor.log("buttons before: lit \(marking.isHighlighted)/\(marking.isBold)")
+                    DebugAnchor.log("pressed \(tool): \(DebugAnchor.press(tool))")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        DebugAnchor.log("  after the button: \(DebugKeys.state(view))")
+                        DebugAnchor.log("  buttons: lit \(marking.isHighlighted)/\(marking.isBold); the page holds what the view shows: \(model.content == view.note)")
+                    }
+                }
+            }
+        }
+        if defaults.bool(forKey: "LSDebugNoSave") {
+            // `-LSDebugMark <words>` / `-LSDebugBold <words>`: marks them.
+            for (flag, kind) in [("LSDebugMark", NoteMarkup.Kind.highlight), ("LSDebugBold", .bold)] {
+                guard let words = defaults.string(forKey: flag) else { continue }
+                let range = (model.transcript as NSString).range(of: words)
+                if range.location != NSNotFound { model.content = model.content.toggling(kind, over: range) }
+            }
+        }
+        if defaults.bool(forKey: "LSDebugNoSave") {
+            // "first words of a sentence=its translation|…", or "auto": a
+            // made-up translation under every sentence.
+            var value = SentenceTranslations(language: translator.target)
+            let source = model.transcript as NSString
+            let given = (defaults.string(forKey: "LSDebugTranslation") ?? "").components(separatedBy: "|").compactMap { pair -> (String, String)? in
+                let parts = pair.components(separatedBy: "=")
+                return parts.count == 2 ? (parts[0], parts[1]) : nil
+            }
+            for sentence in NoteSentences.split(model.transcript) {
+                let key = SentenceTranslations.key(source.substring(with: sentence.range))
+                if let match = given.first(where: { key.hasPrefix($0.0) }) {
+                    value.pairs[key] = match.1
+                } else if defaults.string(forKey: "LSDebugTranslation") == "auto" {
+                    value.pairs[key] = "(Translation) " + String(key.unicodeScalars.count) + " characters of the sentence above, in English."
+                }
+            }
+            if !value.pairs.isEmpty { model.setSentenceTranslations(value) }
+        }
+        // `-LSDebugTranscribeAgain <words>`: the part with those words is
+        // transcribed again, whichever tab is open; what the editor holds
+        // during and after is written to the log.
+        if let words = defaults.string(forKey: "LSDebugTranscribeAgain") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                let found = (model.transcript as NSString).range(of: words)
+                guard found.location != NSNotFound else { return DebugAnchor.log("again: “\(words)” not found") }
+                let before = model.content
+                model.transcribeAgain(selection: found)
+                DebugAnchor.log("again: started, locked \(model.isLocked), editable \(model.transcriptHandle.textView?.isEditable == true)")
+                func wait(_ tries: Int) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        if model.isLocked, tries > 0 { return wait(tries - 1) }
+                        let view = model.transcriptHandle.textView
+                        DebugAnchor.log("again: done, locked \(model.isLocked), editable \(view?.isEditable == true), changed \(model.content != before), "
+                            + "length \((before.text as NSString).length) -> \((model.content.text as NSString).length), "
+                            + "the page holds what the view shows: \(view.map { $0.note == model.content } ?? false), "
+                            + "the model heard \((NoteEditorModel.debugLastPartial ?? "").utf16.count) characters and the note holds them: \(NoteEditorModel.debugLastPartial.map { model.content.text.contains($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? false), "
+                            + "added breaks \(view?.pageMap?.pageBreaks.count ?? 0), can undo \(view?.undoManager?.canUndo == true) “\(view?.undoManager?.undoActionName ?? "")”")
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                            DebugAnchor.log("again: 4 s later, translations for \(model.sentenceTranslations.pairs.count) sentences, the page holds what the view shows: \(view.map { $0.note == model.content } ?? false)")
+                        }
+                    }
+                }
+                wait(240)
+            }
+        }
+        // `-LSDebugTranslateNow YES`: a real translation, as the button does.
+        if defaults.bool(forKey: "LSDebugTranslateNow") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { translator.translate(force: true) }
         }
         switch defaults.string(forKey: "LSDebugTranslatePhase") {
         case "translating": translator.debugShow(phase: .translating(0.42))
@@ -636,9 +740,6 @@ struct NotePage: View {
         case "failed": translator.debugShow(phase: .failed(String(localized: "Translation failed: \("The operation couldn’t be completed.")")))
         case "unsupported": translator.debugShow(phase: .idle, unsupported: ["ko"])
         default: break
-        }
-        if defaults.bool(forKey: "LSDebugNoteCollapsed") {
-            DispatchQueue.main.async { NotificationCenter.default.post(name: .debugCollapseNotes, object: nil) }
         }
         if let query = defaults.string(forKey: "LSDebugFind") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
@@ -723,7 +824,6 @@ struct NotePage: View {
 
 extension Notification.Name {
     static let focusNoteTitle = Notification.Name("LiteScribe.focusNoteTitle")
-    static let debugCollapseNotes = Notification.Name("LiteScribe.debugCollapseNotes")
 }
 
 // MARK: - Pieces
@@ -737,6 +837,7 @@ final class StatsCounter: ObservableObject {
 
     func update(_ text: String) {
         pending?.cancel()
+        // The words, not the `**` and `==` around them.
         guard hasCounted else {
             hasCounted = true
             stats = TextStats(text)
@@ -800,94 +901,6 @@ private struct TabButtonStyle: ButtonStyle {
     }
 }
 
-/// "My Notes" on one quiet line: a prompt when empty, your text when not,
-/// growing to eight lines before it scrolls. Folds to one line.
-private struct NotesLine: View {
-    @Binding var text: String
-    @State private var isCollapsed = false
-    @State private var isHovering = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private static let font = NSFont.systemFont(ofSize: 13.5)
-    private static let lineHeightMultiple: CGFloat = 1.5
-    private var lineHeight: CGFloat { round(Self.font.pointSize * Self.lineHeightMultiple) }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 6) {
-            gutterControl
-            if isCollapsed && !text.isEmpty {
-                Button { toggle() } label: {
-                    HStack(spacing: 6) {
-                        Text("My Notes")
-                            .font(.system(size: 13.5, weight: .medium))
-                            .foregroundStyle(LS.ink)
-                        Text(text.replacingOccurrences(of: "\n", with: " "))
-                            .font(.system(size: 13.5))
-                            .foregroundStyle(LS.mutedInk)
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                    }
-                    .frame(height: lineHeight)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Expand My Notes")
-            } else {
-                PlainTextEditor(
-                    text: $text,
-                    font: Self.font,
-                    accessibilityLabel: String(localized: "My notes"),
-                    placeholder: String(localized: "Add a note…"),
-                    verticalInset: 0,
-                    lineHeight: Self.lineHeightMultiple,
-                    drawsBackground: false,
-                    growsWithContent: true,
-                    maxLines: 8
-                )
-            }
-        }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(isHovering && text.isEmpty ? LS.hoverFill : .clear)
-        )
-        .padding(.horizontal, -6)
-        .onHover { isHovering = $0 }
-        .onReceive(NotificationCenter.default.publisher(for: .debugCollapseNotes)) { _ in isCollapsed = true }
-    }
-
-    /// Empty: a pencil. With notes: a chevron that folds them to one line.
-    @ViewBuilder
-    private var gutterControl: some View {
-        if text.isEmpty {
-            // The fixed line height puts glyphs 1 pt below the line's centre.
-            Image(systemName: "square.and.pencil")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(LS.mutedInk)
-                .offset(y: 1)
-                .frame(width: 18, height: lineHeight)
-                .accessibilityHidden(true)
-        } else {
-            Button { toggle() } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9.5, weight: .bold))
-                    .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                    .offset(y: 1)
-                    .frame(width: 18, height: lineHeight)
-            }
-            .buttonStyle(QuietButtonStyle(minSize: 18))
-            .frame(width: 18, height: lineHeight)
-            .help(isCollapsed ? "Show My Notes" : "Fold My Notes to one line")
-            .accessibilityLabel(isCollapsed ? "Expand My Notes" : "Collapse My Notes")
-        }
-    }
-
-    private func toggle() {
-        withAnimation(reduceMotion ? nil : LS.easeOut(0.18)) { isCollapsed.toggle() }
-    }
-}
-
 private struct PropertyLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) {
@@ -900,22 +913,36 @@ private struct PropertyLabelStyle: LabelStyle {
 /// Progress of a running transcription, shown above the (locked) transcript.
 struct TranscribingBanner: View {
     let recording: Recording
+    /// One part of the note is transcribed again; the rest stays as it is.
+    var isPartial = false
+    @ObservedObject private var service = TranscriptionService.shared
+
+    private var value: Float {
+        // Until the part's own work begins, the service still shows the last one's 100%.
+        let partial = service.activeOperationID == nil ? 0 : service.progress
+        return min(max(isPartial ? partial : recording.progress, 0), 1)
+    }
+    private var isWaiting: Bool { !isPartial && recording.status == .pending }
+
+    private var title: String {
+        let percent = Int(value * 100)
+        if isWaiting { return String(localized: "Waiting to transcribe…") }
+        // The speech model is let go while idle: loading it is part of the bar.
+        if service.isPreparingModel { return String(localized: "Loading speech model… \(percent)%") }
+        if isPartial { return String(localized: "Transcribing this part again… \(percent)%") }
+        return String(localized: "Transcribing… \(percent)%")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Text(recording.status == .pending
-                     ? String(localized: "Waiting to transcribe…")
-                     : String(localized: "Transcribing… \(Int(recording.progress * 100))%"))
+                Text(title)
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(LS.ink)
                     .contentTransition(.numericText())
-                Text("You can write your notes meanwhile.")
-                    .font(.system(size: 12))
-                    .foregroundStyle(LS.mutedInk)
                 Spacer(minLength: 0)
             }
-            ThinProgressBar(value: recording.status == .pending ? nil : Double(min(max(recording.progress, 0), 1)))
+            ThinProgressBar(value: isWaiting ? nil : Double(value))
                 .frame(height: 3)
         }
     }
@@ -948,12 +975,9 @@ struct AudioBar: View {
             .help("Back 5 seconds")
             .accessibilityLabel("Back 5 seconds")
 
-            Text(RecordingStatusLine.clock(player.currentTime))
-                .font(.system(size: 11).monospacedDigit())
-                .foregroundStyle(LS.mutedInk)
-                .frame(minWidth: 34, alignment: .trailing)
+            PlaybackTimeLabel(clock: player.clock)
 
-            AudioScrubber(player: player)
+            AudioScrubber(player: player, clock: player.clock, duration: player.duration)
 
             Text(RecordingStatusLine.clock(player.duration))
                 .font(.system(size: 11).monospacedDigit())
@@ -968,7 +992,7 @@ struct AudioBar: View {
             .accessibilityLabel("Forward 5 seconds")
 
             Menu {
-                ForEach([Float(0.75), 1.0, 1.25, 1.5, 2.0], id: \.self) { rate in
+                ForEach(Self.rates, id: \.self) { rate in
                     Toggle(Self.rateLabel(rate), isOn: Binding(get: { player.rate == rate }, set: { if $0 { player.rate = rate } }))
                 }
             } label: {
@@ -986,24 +1010,57 @@ struct AudioBar: View {
         .frame(height: 28)
     }
 
+    /// Playback speeds offered in the menu.
+    static let rates: [Float] = [0.75, 1, 1.25, 1.5, 2, 2.5, 3]
+
     static func rateLabel(_ rate: Float) -> String {
         rate == Float(Int(rate)) ? "\(Int(rate))×" : String(format: "%g×", rate)
     }
 }
 
+/// The playback position as m:ss. Observes the clock itself, so a tick
+/// redraws these few digits and nothing around them. Drawn in a canvas of a
+/// fixed size: a `Text` that changes makes the window work out its smallest
+/// size again, which takes about 20 ms with a long note open, on every tick.
+private struct PlaybackTimeLabel: View {
+    @ObservedObject var clock: PlaybackClock
+
+    var body: some View {
+        let time = RecordingStatusLine.clock(clock.time)
+        Canvas { context, size in
+            let text = context.resolve(
+                Text(time).font(.system(size: 11).monospacedDigit()).foregroundStyle(LS.mutedInk)
+            )
+            context.draw(text, at: CGPoint(x: size.width, y: size.height / 2), anchor: .trailing)
+        }
+        .frame(width: 44, height: 16)
+        .accessibilityElement()
+        .accessibilityLabel("Playback position")
+        .accessibilityValue(time)
+        .accessibilityAddTraits(.isStaticText)
+    }
+}
+
 /// A thin scrubber in the accent (the stock slider follows the red system accent).
 private struct AudioScrubber: View {
-    @ObservedObject var player: EditorAudioPlayer
+    let player: EditorAudioPlayer
+    @ObservedObject var clock: PlaybackClock
+    let duration: TimeInterval
     @State private var isHovering = false
     @State private var isDragging = false
 
     var body: some View {
         GeometryReader { proxy in
             let width = max(1, proxy.size.width)
-            let fraction = player.duration > 0 ? min(max(player.currentTime / player.duration, 0), 1) : 0
+            let fraction = duration > 0 ? min(max(clock.time / duration, 0), 1) : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.primary.opacity(0.12)).frame(height: 3)
-                Capsule().fill(LS.accent).frame(width: max(3, width * fraction), height: 3)
+                // Scaled, not resized: a new width would lay the window out
+                // again on every tick, a scale only redraws this bar.
+                Rectangle().fill(LS.accent)
+                    .scaleEffect(x: max(3 / width, fraction), y: 1, anchor: .leading)
+                    .frame(height: 3)
+                    .clipShape(Capsule())
                 Circle()
                     .fill(LS.accent)
                     .frame(width: 10, height: 10)
@@ -1016,7 +1073,7 @@ private struct AudioScrubber: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         isDragging = true
-                        player.seek(to: Double(min(max(value.location.x / width, 0), 1)) * player.duration)
+                        player.seek(to: Double(min(max(value.location.x / width, 0), 1)) * duration)
                     }
                     .onEnded { _ in isDragging = false }
             )
@@ -1026,7 +1083,7 @@ private struct AudioScrubber: View {
         .animation(LS.hover, value: isHovering)
         .accessibilityElement()
         .accessibilityLabel("Playback position")
-        .accessibilityValue(RecordingStatusLine.clock(player.currentTime))
+        .accessibilityValue(RecordingStatusLine.clock(clock.time))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: player.skip(5)

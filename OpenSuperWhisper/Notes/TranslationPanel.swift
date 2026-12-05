@@ -63,6 +63,69 @@ final class TranslationController: ObservableObject {
     private var currentSource: String?
     private var plan: TranslationPlan?
     private var results: [Int: String] = [:]
+    /// Which pieces of the plan make up which sentence.
+    private var rows: [SentenceRow] = []
+    /// Translations kept from before (sentences that did not change).
+    private var known: [String: String] = [:]
+
+    struct SentenceRow: Equatable {
+        var key: String
+        var pieces: Range<Int>
+    }
+
+    /// One plan for every sentence that has no translation yet.
+    nonisolated static func sentencePlan(_ text: String, target: String, known: [String: String]) -> (plan: TranslationPlan, rows: [SentenceRow]) {
+        var pieces: [TranslationPlan.Piece] = []
+        var rows: [SentenceRow] = []
+        var seen = Set<String>()
+        let source = text as NSString
+        for sentence in NoteSentences.split(text) {
+            let key = SentenceTranslations.key(source.substring(with: sentence.range))
+            guard !key.isEmpty, known[key] == nil, seen.insert(key).inserted else { continue }
+            let part = TranslationPlanner.plan(key, target: target).pieces
+            rows.append(SentenceRow(key: key, pieces: pieces.count..<pieces.count + part.count))
+            pieces += part
+        }
+        return (TranslationPlan(target: target, pieces: pieces), rows)
+    }
+
+    /// Each sentence's translation, put together from its pieces.
+    nonisolated static func sentences(of plan: TranslationPlan, rows: [SentenceRow], results: [Int: String]) -> [String: String] {
+        var pairs: [String: String] = [:]
+        for row in rows {
+            let part = TranslationPlan(target: plan.target, pieces: Array(plan.pieces[row.pieces]))
+            var local: [Int: String] = [:]
+            for index in row.pieces { if let text = results[index] { local[index - row.pieces.lowerBound] = text } }
+            pairs[row.key] = part.assemble(local).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return pairs
+    }
+
+    /// The same, once the typing has stopped for a moment.
+    func translateNewSentencesSoon() {
+        soon?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.translateNewSentences() }
+        soon = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.typingPause, execute: work)
+    }
+    static let typingPause: TimeInterval = 1.2
+    private var soon: DispatchWorkItem?
+    /// The transcript the running translation was planned for.
+    private var translatedText: String?
+
+    /// Translates the sentences added or corrected since the last time, if
+    /// the note has a translation. Never asks for a download by itself.
+    func translateNewSentences() {
+        guard let model, !isBusy, !model.sentenceTranslations.pairs.isEmpty,
+              model.sentenceTranslations.language == target else { return }
+        if case .missing = packs { return }
+        let text = model.transcript as NSString
+        let pairs = model.sentenceTranslations.pairs
+        let isMissing = NoteSentences.split(model.transcript).contains {
+            pairs[SentenceTranslations.key(text.substring(with: $0.range))] == nil
+        }
+        if isMissing { translate() }
+    }
     private var translateAfterDownload = false
     private weak var model: NoteEditorModel?
     private var availabilityTask: Task<Void, Never>?
@@ -151,20 +214,26 @@ final class TranslationController: ObservableObject {
         advance()
     }
 
-    func translate() {
+    /// Translates the sentences that have no translation in the target
+    /// language yet; all of them with `force` (Retranslate).
+    func translate(force: Bool = false) {
         guard let model, #available(macOS 15.0, *) else { return }
         if case .missing = packs { download(); return }
         let text = model.transcript
         let target = self.target
+        let known = force || model.sentenceTranslations.language != target ? [:] : model.sentenceTranslations.pairs
         phase = .translating(0)
         results = [:]
+        translatedText = text
         Task {
-            let plan = await Task.detached(priority: .userInitiated) {
-                TranslationPlanner.plan(text, target: target)
+            let (plan, rows) = await Task.detached(priority: .userInitiated) {
+                Self.sentencePlan(text, target: target, known: known)
             }.value
             let (missing, unsupported) = await Self.check(plan.sourceLanguages, target: target)
             guard case .translating = self.phase, self.target == target else { return }
             self.plan = plan
+            self.rows = rows
+            self.known = known
             self.unsupported = unsupported
             if !missing.isEmpty {
                 // Never let the system sheet appear by surprise.
@@ -221,11 +290,16 @@ final class TranslationController: ObservableObject {
             }
         case .translate:
             guard let plan, let model, case .translating = phase else { return }
-            let text = plan.assemble(results)
-            model.translation = text
+            var value = SentenceTranslations(language: target, pairs: known)
+            value.pairs.merge(Self.sentences(of: plan, rows: rows, results: results)) { _, new in new }
+            // The note may have been corrected meanwhile: keep what still fits.
+            let fitted = value.fitted(to: model.transcript)
+            model.setSentenceTranslations(fitted.kept)
+            model.translation = fitted.whole
             model.translationLanguage = target
-            Self.rememberMachineTranslation(text, for: model.id)
             phase = .idle
+            // Sentences typed while this ran were not in its plan.
+            if translatedText != model.transcript { translateNewSentences() }
         }
     }
 
@@ -266,34 +340,6 @@ final class TranslationController: ObservableObject {
             }
         }
     }
-
-    // MARK: Edited translations
-
-    private static let fingerprintsKey = "noteTranslationFingerprints"
-
-    /// Remembers the machine translation, so Retranslate only asks before
-    /// replacing a translation you have edited.
-    static func rememberMachineTranslation(_ text: String, for id: UUID) {
-        var all = UserDefaults.standard.dictionary(forKey: fingerprintsKey) as? [String: String] ?? [:]
-        all[id.uuidString] = fingerprint(text)
-        UserDefaults.standard.set(all, forKey: fingerprintsKey)
-    }
-
-    static func isEdited(_ text: String, for id: UUID) -> Bool {
-        guard !text.isEmpty else { return false }
-        let all = UserDefaults.standard.dictionary(forKey: fingerprintsKey) as? [String: String] ?? [:]
-        return all[id.uuidString] != fingerprint(text)
-    }
-
-    /// FNV-1a: stable across launches, unlike `hashValue`.
-    nonisolated static func fingerprint(_ text: String) -> String {
-        var hash: UInt64 = 0xcbf29ce484222325
-        for byte in text.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x100000001b3
-        }
-        return String(hash, radix: 16)
-    }
 }
 
 /// Hosts the translation session on the page (not inside a tab), so it
@@ -314,11 +360,12 @@ struct TranslationSessionHost: ViewModifier {
 
 // MARK: - Panel
 
-/// The Translation tab (and the right column of Side by Side).
+/// The Translation tab.
 /// - No translation yet: a calm, centered empty state with the target
 ///   language and one Translate button. The source is always detected.
 /// - Translating: progress in the same place, with Cancel.
-/// - Translated: the editable translation fills the page like the transcript.
+/// - Translated: the note itself, a sentence to a line, each translation
+///   under its sentence (see `page`).
 struct TranslationPanel: View {
     @ObservedObject var model: NoteEditorModel
     @ObservedObject var controller: TranslationController
@@ -331,27 +378,50 @@ struct TranslationPanel: View {
         Group {
             if !TranslationController.isAvailable {
                 unavailable
-            } else if model.translation.isEmpty {
+            } else if model.sentenceTranslations.pairs.isEmpty {
                 TranslationEmptyState(model: model, controller: controller, isCompact: isCompact)
                     .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
             } else {
-                PlainTextEditor(
-                    text: $model.translation,
-                    handle: model.translationHandle,
-                    font: font,
-                    accessibilityLabel: String(localized: "Translation"),
-                    maxTextWidth: maxTextWidth,
-                    horizontalInset: horizontalInset,
-                    verticalInset: NoteTextStyle.topInset,
-                    lineHeight: NoteTextStyle.lineHeight,
-                    paragraphSpacing: NoteTextStyle.paragraphSpacing
-                )
+                page
             }
         }
         .background(LS.page)
         .onAppear {
             controller.attach(model)
             controller.refreshAvailability()
+            controller.translateNewSentences()
+        }
+        // What was typed is translated once the typing has stopped.
+        .onChange(of: model.transcript) { _, _ in controller.translateNewSentencesSoon() }
+        .onChange(of: model.isLocked) { _, locked in
+            if !locked { controller.translateNewSentences() }
+        }
+    }
+
+    /// The note itself, in the same editor as the Transcript tab: select,
+    /// type, highlight and undo as there. Here it stands one sentence to a
+    /// line, each translation on its tint under its sentence, so what was
+    /// said and what was translated never get mixed up.
+    private var page: some View {
+        VStack(spacing: 0) {
+            if model.isLocked {
+                TranscribingBanner(recording: model.recording, isPartial: model.partial != nil)
+                    .frame(maxWidth: maxTextWidth)
+                    .padding(.horizontal, horizontalInset)
+                    .padding(.top, 14)
+            }
+            NoteTextEditor(
+                note: Binding(get: { model.content }, set: { model.typed($0) }),
+                isEditable: !model.isLocked,
+                handle: model.transcriptHandle,
+                font: font,
+                accessibilityLabel: String(localized: "Transcript with translation"),
+                maxTextWidth: maxTextWidth,
+                horizontalInset: horizontalInset,
+                verticalInset: NoteTextStyle.topInset,
+                lineHeight: NoteTextStyle.lineHeight,
+                translations: model.sentenceTranslations
+            )
         }
     }
 
@@ -511,8 +581,6 @@ struct TranslationProgressRow: View {
 /// A 3 pt capsule in the accent; indeterminate (nil) shows a soft pulse.
 struct ThinProgressBar: View {
     var value: Double?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pulse = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -524,12 +592,8 @@ struct ThinProgressBar: View {
                         .frame(width: max(3, proxy.size.width * min(max(value, 0), 1)))
                         .animation(LS.easeOut(0.25), value: value)
                 } else {
-                    Capsule()
-                        .fill(LS.accent.opacity(pulse ? 0.55 : 0.25))
-                        .onAppear {
-                            guard !reduceMotion else { return }
-                            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
-                        }
+                    // Indeterminate: a pulse run by Core Animation (see `PulsingFill`).
+                    PulsingFill(color: NoteTextColors.accent, alpha: 0.55, dimmed: 0.45)
                 }
             }
         }

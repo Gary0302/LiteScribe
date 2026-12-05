@@ -17,11 +17,12 @@ Record lectures, meetings or your own voice on your Mac, transcribe them **on-de
 **Read and edit**
 - Notes on the left (grouped by date, searchable with ⌘K), the open note on the right as a clean page: a readable centred text column, adjustable text size (⌘+ / ⌘− / ⌘0), word count at the bottom. Works in full screen.
 - **Find & Replace** (⌘F / ⌥⌘F) with highlighted matches, undoable Replace All, and one-click clean-ups (Traditional/Simplified, Chinese–English spacing, paragraphs).
-- Listen while you fix: play/pause, ±5 s, scrubbing, 0.75–2× speed.
-- **My Notes**: a one-line field that grows as you write key points, questions or to-dos.
+- Listen while you fix: play/pause, ±5 s, scrubbing, 0.75–3× speed. **Right-click any word → Jump Audio to Here.**
+- Select a wrong passage → **Transcribe This Part Again**: only those sentences are heard again and replaced (⌘Z undoes it).
+- **Highlight** (⇧⌘H) and **bold** (⌘B) work as in a word processor: select words and they are marked, select them again to take the mark off. In the transcript and in the sentence-by-sentence translation alike. You see the highlight and the bold, never the symbols; in the Markdown file they are plain `==text==` and `**text**`.
 
 **Translate**
-- macOS's on-device translation (free, no API key, macOS 15+). The source language is detected per sentence, so **mixed Chinese/English transcripts are translated in full**. Translation and Side by Side views; the translation is editable.
+- macOS's on-device translation (free, no API key, macOS 15+). The source language is detected per sentence, so **mixed Chinese/English transcripts are translated in full**. Each translation sits on a tinted line under its sentence. The sentences are the transcript itself: select, type and highlight there as in the Transcript tab, and only a sentence you change is translated again.
 
 **Organise**
 - Edit mode (Apple-style): check notes, then delete. Deleting can be **undone** from the toast; Markdown files go to the Trash.

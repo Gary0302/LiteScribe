@@ -164,7 +164,7 @@ struct LibraryView: View {
             NotePage(recording: recording)
                 .id(recording.id)
         } else {
-            WelcomeView(model: model, meter: model.meter)
+            WelcomeView(model: model)
         }
     }
 
@@ -185,6 +185,10 @@ struct LibraryView: View {
         if let id = openNoteID, let fresh = recordings.first(where: { $0.id == id }) {
             openRecording = fresh
         }
+        #if DEBUG
+        // `-LSDebugNoNote YES`: nothing opens, the welcome page stays.
+        if UserDefaults.standard.bool(forKey: "LSDebugNoNote") { didOpenInitialNote = true }
+        #endif
         if !didOpenInitialNote, openNoteID == nil, searchText.isEmpty,
            let newest = NoteSection.group(visibleRecordings).first?.items.first {
             didOpenInitialNote = true
@@ -208,6 +212,7 @@ struct LibraryView: View {
         }
         if defaults.bool(forKey: "LSDebugEditMode") { isEditing = true }
         if defaults.bool(forKey: "LSDebugMiniRecorder") { MiniRecorder.shared.show(byUser: true) }
+        if defaults.bool(forKey: "LSDebugOpenSettings") { NotificationCenter.default.post(name: .openSettings, object: nil) }
         if let scenario = defaults.string(forKey: "LSDebugScenario") { runDebugScenario(scenario) }
     }
 
@@ -308,7 +313,6 @@ struct LibraryView: View {
 /// Shown when nothing is selected: one clear action and two quiet hints.
 struct WelcomeView: View {
     @ObservedObject var model: ContentViewModel
-    @ObservedObject var meter: RecordingMeter
 
     var body: some View {
         VStack(spacing: 18) {
@@ -320,11 +324,9 @@ struct WelcomeView: View {
                     .help("Stop and save")
                     .accessibilityLabel("Stop and save")
                 VStack(spacing: 8) {
-                    Text(RecordingStatusLine.clock(meter.seconds))
-                        .font(.system(size: 30, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(model.isPaused ? Color.secondary : Color.primary)
-                    LevelMeter(levels: meter.levels, barWidth: 3, spacing: 3, height: 26,
-                               tint: model.isPaused ? Color.secondary : LS.record)
+                    RecordingClock(meter: model.meter, isPaused: model.isPaused, isStarting: model.isSlowToStart,
+                                   font: .system(size: 30, weight: .semibold, design: .rounded).monospacedDigit())
+                    WaveformView(meter: model.meter, bars: 28, barWidth: 3, spacing: 3, height: 26, isPaused: model.isPaused)
                 }
                 Button(model.isPaused ? "Resume" : "Pause") { model.togglePause() }
                     .buttonStyle(PillButtonStyle(tint: .primary, isProminent: false))
@@ -336,6 +338,7 @@ struct WelcomeView: View {
                 Button { model.startRecording() } label: { RecordGlyph(kind: .record, size: 72) }
                     .buttonStyle(PressableStyle(scale: 0.95))
                     .disabled(model.microphoneService.availableMicrophones.isEmpty)
+                    .onHover { if $0 { AudioRecorder.shared.warmUp() } }
                     .help("Start recording")
                     .accessibilityLabel("Start recording")
                 Text("New Recording")

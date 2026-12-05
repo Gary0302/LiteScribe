@@ -1,4 +1,5 @@
 import AVFoundation
+import Accelerate
 import Foundation
 
 struct RecordedAudio {
@@ -144,6 +145,55 @@ struct CaptureClock {
     var seconds: TimeInterval { frames / sampleRate }
 }
 
+/// Cuts the captured audio into equal slices of time and gives one input level
+/// (0…1) per slice, however the system chops the audio into buffers
+/// (AVAudioEngine delivers about 100 ms at a time). The live waveform shows one
+/// bar per slice, so its bars are evenly spaced in time.
+struct LevelSlicer {
+    static let slicesPerSecond = 15.0
+
+    let framesPerSlice: Int
+    private var sumOfSquares: Float = 0
+    private var frames = 0
+
+    init(sampleRate: Double, slicesPerSecond: Double = LevelSlicer.slicesPerSecond) {
+        framesPerSlice = max(1, Int((max(sampleRate, 1) / slicesPerSecond).rounded()))
+    }
+
+    /// Feeds samples; returns the levels of the slices they completed.
+    mutating func consume(_ samples: UnsafeBufferPointer<Float>) -> [Float] {
+        guard let base = samples.baseAddress else { return [] }
+        var levels: [Float] = []
+        var index = 0
+        while index < samples.count {
+            let take = min(framesPerSlice - frames, samples.count - index)
+            var partial: Float = 0
+            vDSP_svesq(base + index, 1, &partial, vDSP_Length(take))
+            sumOfSquares += partial
+            frames += take
+            index += take
+            if frames == framesPerSlice {
+                levels.append(Self.level(meanSquare: sumOfSquares / Float(framesPerSlice)))
+                sumOfSquares = 0
+                frames = 0
+            }
+        }
+        return levels
+    }
+
+    /// Drops the unfinished slice (pause).
+    mutating func reset() {
+        sumOfSquares = 0
+        frames = 0
+    }
+
+    /// RMS mapped from -55…-5 dBFS to 0…1.
+    static func level(meanSquare: Float) -> Float {
+        let decibels = 10 * log10(max(meanSquare, 1e-14))
+        return min(1, max(0, (decibels + 55) / 50))
+    }
+}
+
 final class PCMRecordingSession {
     private let engine = AVAudioEngine()
     private let queue = DispatchQueue(label: "com.opensuperwhisper.pcm", qos: .userInitiated)
@@ -156,13 +206,21 @@ final class PCMRecordingSession {
     private let statsLock = NSLock()
     private var clock: CaptureClock
     private var lastLevel: Float = 0
+    private var slicer: LevelSlicer
+    /// Levels not yet shown by the waveform (bounded: nobody may be watching).
+    private var pendingLevels: [Float] = []
+    private static let maxPendingLevels = 64
+    /// Called on the audio thread when `drainLevels()` has something new.
+    private let onLevels: (() -> Void)?
 
-    init(url: URL, onFailure: @escaping (Error) -> Void = { _ in }) throws {
+    init(url: URL, onLevels: (() -> Void)? = nil, onFailure: @escaping (Error) -> Void = { _ in }) throws {
         self.onFailure = onFailure
+        self.onLevels = onLevels
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         writer = try PCMRecordingWriter(url: url, inputFormat: format)
         clock = CaptureClock(sampleRate: format.sampleRate)
+        slicer = LevelSlicer(sampleRate: format.sampleRate)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             guard let self else { return }
             guard self.accept(buffer) else { return }
@@ -193,14 +251,36 @@ final class PCMRecordingSession {
 
     func start() throws { try engine.start() }
 
-    /// Counts the buffer and updates the level; false while paused (dropped).
+    /// Counts the buffer and updates the levels; false while paused (dropped).
     private func accept(_ buffer: AVAudioPCMBuffer) -> Bool {
-        let level = Self.level(of: buffer)
+        statsLock.lock()
+        guard clock.accept(frames: Int(buffer.frameLength)) else {
+            statsLock.unlock()
+            return false
+        }
+        var hasNewLevels = false
+        if let channels = buffer.floatChannelData, buffer.frameLength > 0 {
+            let levels = slicer.consume(UnsafeBufferPointer(start: channels[0], count: Int(buffer.frameLength)))
+            if let newest = levels.last { lastLevel = newest }
+            hasNewLevels = !levels.isEmpty
+            pendingLevels.append(contentsOf: levels)
+            if pendingLevels.count > Self.maxPendingLevels {
+                pendingLevels.removeFirst(pendingLevels.count - Self.maxPendingLevels)
+            }
+        }
+        statsLock.unlock()
+        if hasNewLevels { onLevels?() }
+        return true
+    }
+
+    /// The levels captured since the last call, oldest first (one per waveform bar).
+    func drainLevels() -> [Float] {
         statsLock.lock()
         defer { statsLock.unlock() }
-        guard clock.accept(frames: Int(buffer.frameLength)) else { return false }
-        lastLevel = level
-        return true
+        guard !pendingLevels.isEmpty else { return [] }
+        let levels = pendingLevels
+        pendingLevels.removeAll(keepingCapacity: true)
+        return levels
     }
 
     /// Pauses without touching the audio engine: buffers keep arriving and
@@ -211,6 +291,7 @@ final class PCMRecordingSession {
         statsLock.lock()
         clock.isPaused = true
         lastLevel = 0
+        slicer.reset()
         statsLock.unlock()
     }
 
@@ -225,18 +306,6 @@ final class PCMRecordingSession {
         statsLock.lock()
         defer { statsLock.unlock() }
         return (clock.seconds, lastLevel)
-    }
-
-    /// RMS of the first channel mapped from -55…-5 dBFS to 0…1.
-    static func level(of buffer: AVAudioPCMBuffer) -> Float {
-        guard let channels = buffer.floatChannelData, buffer.frameLength > 0 else { return 0 }
-        let count = Int(buffer.frameLength)
-        let samples = channels[0]
-        var sum: Float = 0
-        for index in 0..<count { sum += samples[index] * samples[index] }
-        let rms = (sum / Float(count)).squareRoot()
-        let decibels = 20 * log10(max(rms, 1e-7))
-        return min(1, max(0, (decibels + 55) / 50))
     }
 
     func cancel() {
