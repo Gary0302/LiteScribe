@@ -306,9 +306,11 @@ class TranscriptionQueue: ObservableObject {
                     text: text, segments: transcriptionService.takeTimedSegments(for: operationID))
                 try? await recordingStore.setExtras(timings.flatMap { try? JSONEncoder().encode($0) }, .timings, for: recording.id)
 
+                // (What was heard is plain words: saved so that no "**" or
+                // "==" in it is taken for a mark.)
                 try await recordingStore.updateRecordingProgressOnlySync(
                     recording.id,
-                    transcription: text,
+                    transcription: NoteMarkup.saved(plain: text),
                     progress: 1.0,
                     status: .completed,
                     isRegeneration: false

@@ -214,6 +214,28 @@ final class TranslationController: ObservableObject {
         advance()
     }
 
+    /// Translate or Download, pressed where the tab shows no translation. A
+    /// note translated by 1.0.1 holds its translation as one text, perhaps
+    /// corrected by hand, which this tab does not show: the new translation
+    /// replaces it in the note and in its file, so that is asked first.
+    func startFromNothing(download: Bool = false) {
+        let start = { [weak self] in
+            guard let self else { return }
+            if download { self.download() } else { self.translate() }
+        }
+        guard let model, model.sentenceTranslations.pairs.isEmpty,
+              !model.translation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            start()
+            return
+        }
+        DialogCenter.shared.present(.init(
+            title: String(localized: "Replace the earlier translation?"),
+            message: String(localized: "This note has a translation made by an earlier version of LiteScribe. It is still in the note’s Markdown file, and the new translation will replace it."),
+            confirmTitle: String(localized: "Translate"),
+            onConfirm: start
+        ))
+    }
+
     /// Translates the sentences that have no translation in the target
     /// language yet; all of them with `force` (Retranslate).
     func translate(force: Bool = false) {
@@ -484,11 +506,11 @@ struct TranslationEmptyState: View {
                 HStack(spacing: 8) {
                     TargetLanguageMenu(controller: controller)
                     if case .missing = controller.packs {
-                        Button("Download") { controller.download() }
+                        Button("Download") { controller.startFromNothing(download: true) }
                             .buttonStyle(PillButtonStyle())
                             .help("Downloads the language once; translating then runs on this Mac")
                     } else {
-                        Button("Translate") { controller.translate() }
+                        Button("Translate") { controller.startFromNothing() }
                             .buttonStyle(PillButtonStyle())
                             .disabled(!hasTranscript || model.isLocked)
                     }

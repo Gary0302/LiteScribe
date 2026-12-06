@@ -131,7 +131,8 @@ enum LibraryImporter {
             id: id,
             timestamp: timestamp(for: source),
             fileName: fileName,
-            transcription: transcript,
+            // (A text file holds plain words: its "**" and "==" are text.)
+            transcription: NoteMarkup.saved(plain: transcript),
             duration: duration,
             status: .completed,
             progress: 1,

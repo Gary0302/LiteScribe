@@ -265,7 +265,7 @@ class IndicatorViewModel: ObservableObject {
                         id: recordingId,
                         timestamp: timestamp,
                         fileName: fileName,
-                        transcription: text,
+                        transcription: NoteMarkup.saved(plain: text),
                         duration: duration,
                         status: .completed,
                         progress: 1.0,

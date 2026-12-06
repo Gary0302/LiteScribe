@@ -29,8 +29,14 @@ Point it at any real multilingual whisper.cpp model:
 OSW_TEST_MULTILINGUAL_MODEL=/path/to/ggml-tiny.bin \
   xcodebuild test -project OpenSuperWhisper.xcodeproj \
   -scheme OpenSuperWhisper -destination 'platform=macOS' \
-  -only-testing:OpenSuperWhisperTests/WhisperLongFormLanguageIntegrationTests
+  -only-testing:OpenSuperWhisperTests/WhisperLongFormLanguageIntegrationTests \
+  LS_ID_SUFFIX=.unittests
 ```
+
+`LS_ID_SUFFIX` gives the test host a bundle id of its own
+(`com.gary.LiteScribe.unittests`). Always pass it when running tests on a Mac
+where LiteScribe is installed: several tests change preferences such as the
+selected model, and without it they change the installed app's.
 
 For a local smoke test, the official multilingual tiny model can be cached in
 the path that the test discovers automatically:

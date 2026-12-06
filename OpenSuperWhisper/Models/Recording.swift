@@ -153,6 +153,12 @@ class RecordingStore: ObservableObject {
 
     private nonisolated static func setupDatabase(_ dbQueue: DatabaseQueue) throws {
         var migrator = DatabaseMigrator()
+        // A library last opened by a version without highlight and bold
+        // (1.0.1 and earlier): its transcripts are plain words.
+        let isFromBeforeMarks = (try? dbQueue.read { db in
+            try db.tableExists(Recording.databaseTableName) && db.tableExists("grdb_migrations")
+                && String.fetchOne(db, sql: "SELECT identifier FROM grdb_migrations WHERE identifier = 'v5_litescribe_extras'") == nil
+        }) ?? false
         
         migrator.registerMigration("v1") { db in
             try db.create(table: Recording.databaseTableName, ifNotExists: true) { t in
@@ -226,6 +232,23 @@ class RecordingStore: ObservableObject {
                 CREATE TRIGGER IF NOT EXISTS recordingExtrasCleanup AFTER DELETE ON recordings
                 BEGIN DELETE FROM recordingExtras WHERE recordingId = OLD.id; END;
                 """)
+        }
+
+        // Those plain transcripts are rewritten once as notes are saved now,
+        // so that a "**", "==" or backslash in them stays the text it was
+        // and is not read as a mark (see `NoteMarkup.saved(plain:)`).
+        migrator.registerMigration("v6_litescribe_plain_transcripts") { db in
+            guard isFromBeforeMarks else { return }
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT id, transcription FROM recordings
+                WHERE instr(transcription, '**') > 0 OR instr(transcription, '==') > 0 OR instr(transcription, char(92)) > 0
+                """)
+            for row in rows {
+                let plain: String = row["transcription"]
+                let saved = NoteMarkup.saved(plain: plain)
+                guard saved != plain else { continue }
+                try db.execute(sql: "UPDATE recordings SET transcription = ? WHERE id = ?", arguments: [saved, row["id"] as DatabaseValue])
+            }
         }
 
         try migrator.migrate(dbQueue)

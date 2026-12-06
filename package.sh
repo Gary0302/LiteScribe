@@ -37,6 +37,10 @@ if ! xcodebuild -scheme OpenSuperWhisper -configuration Release -derivedDataPath
   exit 1
 fi
 [[ -d "$APP" ]] || { echo "Release build failed: $APP not found"; exit 1; }
+# The unit tests build the app under another id (LS_ID_SUFFIX) to stay out of
+# the real library; a release under any other id would lose people's notes.
+ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Contents/Info.plist")
+[[ $ID == com.gary.LiteScribe ]] || { echo "Release build has the bundle id $ID, expected com.gary.LiteScribe"; exit 1; }
 
 echo "==> Ad-hoc signing (nested code first, then the app)"
 if [[ -d "$APP/Contents/Frameworks" ]]; then

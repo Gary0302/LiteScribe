@@ -44,6 +44,14 @@ enum NoteMarkup {
             || source.range(of: "\\").location != NSNotFound
     }
 
+    /// Plain words (what the speech model heard, an imported text file, a
+    /// note from before marks existed) as a note is saved. A `**`, `==` or
+    /// backslash of the words themselves gets a backslash where it would be
+    /// read as a marker: "f**k … s**t" is not bold, and reads back as it was.
+    static func saved(plain text: String) -> String {
+        mayHoldMarkup(text) ? NoteText(text).markdown : text
+    }
+
     /// What a saved note holds besides its words.
     struct Reading {
         /// The marked stretches, ordered by where they begin.

@@ -730,9 +730,17 @@ struct NotePage: View {
                 wait(240)
             }
         }
-        // `-LSDebugTranslateNow YES`: a real translation, as the button does.
-        if defaults.bool(forKey: "LSDebugTranslateNow") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { translator.translate(force: true) }
+        // `-LSDebugTranslateNow YES`: a real translation, as Retranslate does;
+        // `ask`, `askYes`, `askNo`: as the Translate button of a note that
+        // shows no translation does (and the answer to what it may ask).
+        if let how = defaults.string(forKey: "LSDebugTranslateNow") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                guard how.hasPrefix("ask") else { return translator.translate(force: true) }
+                translator.startFromNothing()
+                DebugAnchor.log("translate: asked first \(DialogCenter.shared.current != nil) “\(DialogCenter.shared.current?.title ?? "")”")
+                guard how != "ask" else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { DialogCenter.shared.debugFinish(confirmed: how == "askYes") }
+            }
         }
         switch defaults.string(forKey: "LSDebugTranslatePhase") {
         case "translating": translator.debugShow(phase: .translating(0.42))

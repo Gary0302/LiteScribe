@@ -4210,6 +4210,16 @@
         }
       }
     },
+    "Replace the earlier translation?": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要取代先前的翻譯嗎？"
+          }
+        }
+      }
+    },
     "Replace this match": {
       "localizations": {
         "zh-Hant": {
@@ -5187,6 +5197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個模型不在 LiteScribe 的模型資料夾裡，所以 LiteScribe 不會刪除它。"
+          }
+        }
+      }
+    },
+    "This note has a translation made by an earlier version of LiteScribe. It is still in the note’s Markdown file, and the new translation will replace it.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這則筆記有舊版 LiteScribe 做的翻譯，目前還留在筆記的 Markdown 檔裡；新的翻譯會取代它。"
           }
         }
       }
