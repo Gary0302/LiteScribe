@@ -187,6 +187,10 @@ class TranscriptionQueue: ObservableObject {
     private func processQueue() async throws {
         while let recording = try recordingStore.getNextPendingRecording() {
             try Task.checkCancellation()
+            // A live preview holds the streaming model: the Whisper model is
+            // loaded only after it lets go (never both in memory).
+            await LiveTranscriber.shared.waitUntilModelFree()
+            try Task.checkCancellation()
             currentRecordingId = recording.id
             currentOperationID = UUID()
             defer { currentRecordingId = nil; currentOperationID = nil }

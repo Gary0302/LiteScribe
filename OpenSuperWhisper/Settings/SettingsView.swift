@@ -241,6 +241,7 @@ struct SettingsView: View {
                     SettingsToggleRow("Use Asian Autocorrect", isOn: $viewModel.useAsianAutocorrect)
                 }
             }
+            LiveSettingsGroup()
             SettingsGroup("Output Options") {
                 SettingsToggleRow("Show Timestamps", isOn: $viewModel.showTimestamps)
                 SettingsToggleRow("Suppress Blank Audio", isOn: $viewModel.suppressBlankAudio)

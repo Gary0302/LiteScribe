@@ -169,4 +169,21 @@ final class AppPreferences {
     /// How Chinese text is written: "traditional", "simplified" or "original".
     @UserDefault(key: "chineseScript", defaultValue: ChineseScript.traditional.rawValue)
     var chineseScript: String
+
+    // MARK: Live transcription (1.2.0)
+
+    /// Show the words while recording (a preview; the saved transcript still
+    /// comes from the speech model after the recording stops). Off by default:
+    /// it costs a few percent of CPU for as long as the recording runs.
+    @UserDefault(key: "liveTranscription", defaultValue: false)
+    var liveTranscription: Bool
+
+    /// Translate each finished sentence of the live preview.
+    @UserDefault(key: "liveTranslation", defaultValue: true)
+    var liveTranslation: Bool
+
+    /// "auto" (Chinese sentences into English, others into Traditional
+    /// Chinese) or a language id from `TranslationLanguages`.
+    @UserDefault(key: "liveTranslationTarget", defaultValue: "auto")
+    var liveTranslationTarget: String
 }

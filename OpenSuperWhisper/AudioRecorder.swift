@@ -160,7 +160,9 @@ class AudioRecorder: NSObject, ObservableObject {
         notificationSound = sound
     }
     
-    func startRecording(sessionID: UUID = UUID()) {
+    /// `liveSink` gets the audio as 16 kHz mono while it is recorded (the live
+    /// preview); it is called on the writer's queue.
+    func startRecording(sessionID: UUID = UUID(), liveSink: (([Float]) -> Void)? = nil) {
         // Everything below costs CoreAudio HAL round-trips (device queries,
         // AudioQueue start for the notification sound) — 20-35 ms that used to
         // block the main thread right when the indicator appear animation
@@ -168,6 +170,13 @@ class AudioRecorder: NSObject, ObservableObject {
         let playSound = AppPreferences.shared.playSoundOnRecordStart
         workQueue.async {
             guard self.recordingSession == nil else { return }
+            #if DEBUG
+            if PCMRecordingSession.debugFeedURL != nil {
+                self.updateRecordingState(isRecording: false, isConnecting: false)
+                self.performStart(activeMic: nil, monitorConnection: false, sessionID: sessionID, liveSink: liveSink)
+                return
+            }
+            #endif
             guard let activeMic = MicrophoneService.shared.getActiveMicrophone() else {
                 self.failStart(sessionID: sessionID, message: String(localized: "No audio input is available."))
                 return
@@ -183,7 +192,7 @@ class AudioRecorder: NSObject, ObservableObject {
             
             let requiresConnection = MicrophoneService.shared.isActiveMicrophoneRequiresConnection()
             self.updateRecordingState(isRecording: false, isConnecting: requiresConnection)
-            self.performStart(activeMic: activeMic, monitorConnection: requiresConnection, sessionID: sessionID)
+            self.performStart(activeMic: activeMic, monitorConnection: requiresConnection, sessionID: sessionID, liveSink: liveSink)
         }
     }
     
@@ -248,7 +257,8 @@ class AudioRecorder: NSObject, ObservableObject {
         AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     }
 
-    private func performStart(activeMic: MicrophoneService.AudioDevice?, monitorConnection: Bool, sessionID: UUID) {
+    private func performStart(activeMic: MicrophoneService.AudioDevice?, monitorConnection: Bool, sessionID: UUID,
+                              liveSink: (([Float]) -> Void)? = nil) {
         guard recordingSession == nil else { return }
         
         let fileURL = temporaryDirectory.appendingPathComponent("\(UUID().uuidString).wav")
@@ -268,7 +278,7 @@ class AudioRecorder: NSObject, ObservableObject {
         do {
             let session = try PCMRecordingSession(url: fileURL, onLevels: { [weak self] in
                 self?.noticeLevels()
-            }) { [weak self] error in
+            }, onSamples: liveSink) { [weak self] error in
                 self?.workQueue.async {
                     guard let self, self.currentRecordingURL == fileURL else { return }
                     _ = self.performStop(discard: false)
@@ -368,6 +378,16 @@ class AudioRecorder: NSObject, ObservableObject {
             self.onLevels?()
         }
     }
+
+    #if DEBUG
+    /// `-LSDebugLiveFeed`: the whole file has been recorded.
+    var debugFeedEnded: Bool {
+        liveLock.lock()
+        let session = liveSession
+        liveLock.unlock()
+        return session?.debugFeedEnded ?? false
+    }
+    #endif
 
     /// Input levels captured since the last call, one per waveform bar.
     func drainLevels() -> [Float] {

@@ -448,6 +448,7 @@ struct NoteRow: View {
 /// The recorder at the bottom of the note list (like Voice Memos).
 struct RecorderDock: View {
     @ObservedObject var model: ContentViewModel
+    @State private var liveShown = false
     @ObservedObject var microphones: MicrophoneService
 
     var body: some View {
@@ -473,6 +474,14 @@ struct RecorderDock: View {
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 4)
+                if liveShown {
+                    Button { NotificationCenter.default.post(name: .showLivePage, object: nil) } label: {
+                        RoundControl(systemImage: "captions.bubble", size: 30)
+                    }
+                    .buttonStyle(PressableStyle(scale: 0.94))
+                    .help("Show live captions")
+                    .accessibilityLabel("Show live captions")
+                }
                 Button { model.togglePause() } label: {
                     RoundControl(systemImage: model.isPaused ? "play.fill" : "pause.fill", size: 30)
                 }
@@ -512,6 +521,7 @@ struct RecorderDock: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 64)
+        .onReceive(LiveTranscriber.shared.$isShown) { liveShown = $0 }
     }
 }
 

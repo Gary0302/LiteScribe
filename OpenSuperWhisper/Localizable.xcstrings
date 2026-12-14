@@ -6116,6 +6116,216 @@
           }
         }
       }
+    },
+    "Live captions start when the previous recording has been transcribed.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一段錄音轉錄完成後，即時字幕就會開始。"
+          }
+        }
+      }
+    },
+    "Getting live captions ready…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在準備即時字幕…"
+          }
+        }
+      }
+    },
+    "Start speaking — the words appear here.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始說話，文字會出現在這裡。"
+          }
+        }
+      }
+    },
+    "Latest": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最新"
+          }
+        }
+      }
+    },
+    "Live preview": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時預覽"
+          }
+        }
+      }
+    },
+    "The full transcript is made when you stop.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止錄音後才會產生完整的逐字稿。"
+          }
+        }
+      }
+    },
+    "Show live captions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示即時字幕"
+          }
+        }
+      }
+    },
+    "Translating %@ into %@ needs a language pack (downloads once).": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從%1$@翻譯成%2$@需要語言套件（只需下載一次）。"
+          }
+        }
+      }
+    },
+    "Live Captions": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時字幕"
+          }
+        }
+      }
+    },
+    "Show live captions while recording": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音時顯示即時字幕"
+          }
+        }
+      }
+    },
+    "In the main window and under the mini recorder.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示在主視窗，以及迷你錄音器下方。"
+          }
+        }
+      }
+    },
+    "Translate each sentence": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐句翻譯"
+          }
+        }
+      }
+    },
+    "Not used with Hold to Record": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟「按住錄音」時不使用"
+          }
+        }
+      }
+    },
+    "Hold-to-record notes are short; they are transcribed as soon as you let go.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按住錄音的內容通常很短，放開後就會立刻轉錄。"
+          }
+        }
+      }
+    },
+    "Automatic (Chinese → English, other languages → 繁體中文)": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動（中文 → 英文，其他語言 → 繁體中文）"
+          }
+        }
+      }
+    },
+    "Live caption model": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時字幕模型"
+          }
+        }
+      }
+    },
+    "Nemotron 3.5 Streaming Multilingual · %@": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemotron 3.5 Streaming Multilingual · %@"
+          }
+        }
+      }
+    },
+    "Preparing…": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "準備中…"
+          }
+        }
+      }
+    },
+    "Translation needs a language pack: download it in the main window": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻譯需要語言套件，請在主視窗下載"
+          }
+        }
+      }
+    },
+    "Live captions stopped. The recording goes on, and the transcript is made when you stop.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即時字幕已停止。錄音會繼續，停止後照常產生逐字稿。"
+          }
+        }
+      }
+    },
+    "A preview while you record: the note’s transcript is still made by the speech model when you stop, and nothing of the preview is saved. While the recording runs it keeps about 5–8% of one CPU core busy.": {
+      "localizations": {
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "錄音時的即時預覽：停止後，筆記的逐字稿仍由語音模型產生，預覽內容不會儲存。錄音期間大約會佔用單一 CPU 核心的 5–8%。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

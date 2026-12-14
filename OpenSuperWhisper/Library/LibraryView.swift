@@ -12,6 +12,10 @@ struct LibraryView: View {
     @ObservedObject private var errors = AppErrorCenter.shared
     @ObservedObject private var deletions = DeletionCenter.shared
     @StateObject private var permissions = PermissionsManager()
+    /// The live page covers the detail while a recording has live captions
+    /// (until a note is opened; the recorder dock brings it back).
+    @State private var showsLive = false
+    @State private var liveShown = false
 
     @State private var openNoteID: UUID?
     /// Kept separately so a search that filters the open note out does not close it.
@@ -73,6 +77,11 @@ struct LibraryView: View {
             .onReceive(model.$lastSavedRecordingID.compactMap { $0 }) { id in
                 isEditing = false
                 open(id: id)
+            }
+            .onReceive(LiveTranscriber.shared.$isShown) { liveShown = $0 }
+            .onChange(of: liveShown) { _, shown in showsLive = shown }
+            .onReceive(NotificationCenter.default.publisher(for: .showLivePage)) { _ in
+                if liveShown { showsLive = true }
             }
             .onChange(of: model.shouldClearSearch) { _, shouldClear in
                 guard shouldClear else { return }
@@ -160,7 +169,9 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var detail: some View {
-        if let recording = openRecording, !deletions.hiddenIDs.contains(recording.id) {
+        if showsLive && liveShown {
+            LiveTranscriptPage(model: model)
+        } else if let recording = openRecording, !deletions.hiddenIDs.contains(recording.id) {
             NotePage(recording: recording)
                 .id(recording.id)
         } else {
@@ -171,11 +182,13 @@ struct LibraryView: View {
     // MARK: Opening notes
 
     private func open(_ recording: Recording) {
+        showsLive = false
         openNoteID = recording.id
         openRecording = recording
     }
 
     private func open(id: UUID) {
+        showsLive = false
         openNoteID = id
         openRecording = model.recordings.first { $0.id == id }
     }

@@ -7,6 +7,15 @@ extension Notification.Name {
     static let openRecordingInLibrary = Notification.Name("LiteScribe.openRecordingInLibrary")
 }
 
+/// Whether the mini recorder shows live captions. One flag for both the
+/// panel's height and the view's content, so the two never disagree.
+@MainActor
+final class MiniRecorderLayout: ObservableObject {
+    static let shared = MiniRecorderLayout()
+    @Published fileprivate(set) var showsCaptions = false
+    private init() {}
+}
+
 /// A small floating recorder that stays above other apps (a lecture in Keynote,
 /// a Zoom call…). It never steals focus, can be dragged anywhere, remembers
 /// where it was put, and does not start recording just by opening.
@@ -15,6 +24,8 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
     static let shared = MiniRecorder()
 
     static let size = NSSize(width: 344, height: 60)
+    /// Room the live captions add under the controls (strip + hairline).
+    static let captionHeight: CGFloat = LiveCaptionStrip.height + 1
     private static let originKey = "miniRecorderOrigin"
     private static let margin: CGFloat = 16
 
@@ -24,6 +35,8 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
     private var autoHideTask: Task<Void, Never>?
     private var cancellables = Set<AnyCancellable>()
     private var hotkeyDownAt: Date?
+    /// Live captions are open: the panel is taller, its top edge stays put.
+    private var isExpanded = false
 
     var isVisible: Bool { panel?.isVisible == true }
 
@@ -36,6 +49,42 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.scheduleAutoHide() }
             .store(in: &cancellables)
+        // Live captions open the panel downward while a recording has them.
+        LiveTranscriber.shared.$isShown
+            .combineLatest(ContentViewModel.shared.$state)
+            .map { shown, state in shown && state == .recording }
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] expanded in self?.setExpanded(expanded) }
+            .store(in: &cancellables)
+    }
+
+    private var currentHeight: CGFloat {
+        Self.size.height + (isExpanded ? Self.captionHeight : 0)
+    }
+
+    private func setExpanded(_ expanded: Bool) {
+        guard expanded != isExpanded else { return }
+        isExpanded = expanded
+        MiniRecorderLayout.shared.showsCaptions = expanded
+        guard let panel else { return }
+        var frame = panel.frame
+        let top = frame.maxY
+        frame.size.height = currentHeight
+        frame.origin.y = top - frame.size.height
+        // Near the bottom of the screen it grows upward instead.
+        if let visible = (panel.screen ?? NSScreen.main)?.visibleFrame, frame.minY < visible.minY {
+            frame.origin.y = visible.minY
+        }
+        if panel.isVisible && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.2
+                context.timingFunction = CAMediaTimingFunction(controlPoints: 0.23, 1, 0.32, 1)
+                panel.animator().setFrame(frame, display: true)
+            }
+        } else {
+            panel.setFrame(frame, display: true)
+        }
     }
 
     // MARK: Showing
@@ -62,7 +111,9 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
         AudioRecorder.shared.warmUp()
         let panel = self.panel ?? makePanel()
         if !panel.isVisible {
-            panel.setFrameOrigin(initialOrigin())
+            let origin = initialOrigin()
+            panel.setFrame(NSRect(x: origin.x, y: origin.y + Self.size.height - currentHeight,
+                                  width: Self.size.width, height: currentHeight), display: false)
             panel.alphaValue = 0
             panel.orderFrontRegardless()
             NSAnimationContext.runAnimationGroup { context in
@@ -173,6 +224,7 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
         let host = NSHostingView(rootView: MiniRecorderView(model: .shared).tint(LS.accent))
         host.sizingOptions = []
         host.frame = NSRect(origin: .zero, size: Self.size)
+        host.autoresizingMask = [.width, .height]
         panel.contentView = host
         self.panel = panel
         return panel
@@ -182,9 +234,12 @@ final class MiniRecorder: NSObject, NSWindowDelegate {
         MainActor.assumeIsolated { saveOrigin() }
     }
 
+    /// Saved as where the panel without captions would sit (same top edge),
+    /// so opening and closing the captions never moves the remembered spot.
     private func saveOrigin() {
         guard let panel, panel.isVisible else { return }
-        UserDefaults.standard.set(NSStringFromPoint(panel.frame.origin), forKey: Self.originKey)
+        let origin = NSPoint(x: panel.frame.minX, y: panel.frame.maxY - Self.size.height)
+        UserDefaults.standard.set(NSStringFromPoint(origin), forKey: Self.originKey)
     }
 
     /// The saved spot if it is still on a screen, otherwise the top-right
@@ -220,6 +275,7 @@ final class MiniRecorderPanel: NSPanel {
 struct MiniRecorderView: View {
     @ObservedObject var model: ContentViewModel
     @ObservedObject private var microphones = MicrophoneService.shared
+    @ObservedObject private var layout = MiniRecorderLayout.shared
     @State private var isConfirmingDiscard = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -238,12 +294,23 @@ struct MiniRecorderView: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            content
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                content
+            }
+            .padding(.leading, 10)
+            .padding(.trailing, 8)
+            .frame(height: MiniRecorder.size.height)
+            if layout.showsCaptions {
+                Rectangle().fill(LS.hairline).frame(height: 1)
+                LiveCaptionStrip()
+                    .transition(.opacity)
+            }
         }
-        .padding(.leading, 10)
-        .padding(.trailing, 8)
-        .frame(width: MiniRecorder.size.width, height: MiniRecorder.size.height)
+        // Top-aligned and as tall as the panel: while the panel grows or
+        // shrinks around the captions, the controls stay where they are.
+        .frame(width: MiniRecorder.size.width)
+        .frame(minHeight: MiniRecorder.size.height, maxHeight: .infinity, alignment: .top)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(LS.page)
@@ -254,6 +321,7 @@ struct MiniRecorderView: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .animation(reduceMotion ? nil : LS.easeOut(0.18), value: phase)
+        .animation(reduceMotion ? nil : LS.easeOut(0.2), value: layout.showsCaptions)
         .onChange(of: model.hasActiveSession) { _, active in
             if !active { isConfirmingDiscard = false }
         }

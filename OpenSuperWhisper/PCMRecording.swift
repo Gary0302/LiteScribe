@@ -20,9 +20,13 @@ final class PCMRecordingWriter {
     private let converter: AVAudioConverter
     private let output: AVAudioPCMBuffer
     private var channels: [[Float]]
+    /// Gets each piece of converted audio as 16 kHz mono (the live preview).
+    /// Called on the writer's queue; must return quickly.
+    private let onSamples: (([Float]) -> Void)?
 
-    init(url: URL, inputFormat: AVAudioFormat) throws {
+    init(url: URL, inputFormat: AVAudioFormat, onSamples: (([Float]) -> Void)? = nil) throws {
         self.url = url
+        self.onSamples = onSamples
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0,
               let layout = AVAudioChannelLayout(layoutTag: kAudioChannelLayoutTag_DiscreteInOrder | inputFormat.channelCount) else {
             throw TranscriptionError.audioConversionFailed
@@ -88,6 +92,17 @@ final class PCMRecordingWriter {
                 for frame in 0..<Int(output.frameLength) {
                     channels[channel].append(Float(data[frame * count + channel]) / 32768)
                 }
+            }
+            if let onSamples {
+                let frames = Int(output.frameLength)
+                var mono = [Float](repeating: 0, count: frames)
+                let scale = 1 / (32768 * Float(count))
+                for frame in 0..<frames {
+                    var sum: Int32 = 0
+                    for channel in 0..<count { sum += Int32(data[frame * count + channel]) }
+                    mono[frame] = Float(sum) * scale
+                }
+                onSamples(mono)
             }
         }
     }
@@ -213,35 +228,90 @@ final class PCMRecordingSession {
     /// Called on the audio thread when `drainLevels()` has something new.
     private let onLevels: (() -> Void)?
 
-    init(url: URL, onLevels: (() -> Void)? = nil, onFailure: @escaping (Error) -> Void = { _ in }) throws {
+    init(url: URL, onLevels: (() -> Void)? = nil, onSamples: (([Float]) -> Void)? = nil,
+         onFailure: @escaping (Error) -> Void = { _ in }) throws {
         self.onFailure = onFailure
         self.onLevels = onLevels
+        #if DEBUG
+        if let feed = Self.debugFeedURL {
+            let file = try AVAudioFile(forReading: feed)
+            writer = try PCMRecordingWriter(url: url, inputFormat: file.processingFormat, onSamples: onSamples)
+            clock = CaptureClock(sampleRate: file.processingFormat.sampleRate)
+            slicer = LevelSlicer(sampleRate: file.processingFormat.sampleRate)
+            debugFile = file
+            return
+        }
+        #endif
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
-        writer = try PCMRecordingWriter(url: url, inputFormat: format)
+        writer = try PCMRecordingWriter(url: url, inputFormat: format, onSamples: onSamples)
         clock = CaptureClock(sampleRate: format.sampleRate)
         slicer = LevelSlicer(sampleRate: format.sampleRate)
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-            guard let self else { return }
-            guard self.accept(buffer) else { return }
-            guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) else {
-                self.queue.async { self.recordFailure(TranscriptionError.audioConversionFailed) }
-                return
-            }
-            copy.frameLength = buffer.frameLength
-            let source = UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList)
-            let destination = UnsafeMutableAudioBufferListPointer(copy.mutableAudioBufferList)
-            for index in source.indices {
-                memcpy(destination[index].mData!, source[index].mData!, Int(source[index].mDataByteSize))
-            }
-            self.queue.async {
-                guard self.failure == nil else { return }
-                do { try self.writer.append(copy) }
-                catch { self.recordFailure(error) }
-            }
+            self?.handle(buffer)
         }
         engine.prepare()
     }
+
+    /// Audio thread: counts the buffer and hands a copy to the writer's queue.
+    private func handle(_ buffer: AVAudioPCMBuffer) {
+        guard accept(buffer) else { return }
+        guard let copy = AVAudioPCMBuffer(pcmFormat: buffer.format, frameCapacity: buffer.frameLength) else {
+            queue.async { self.recordFailure(TranscriptionError.audioConversionFailed) }
+            return
+        }
+        copy.frameLength = buffer.frameLength
+        let source = UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList)
+        let destination = UnsafeMutableAudioBufferListPointer(copy.mutableAudioBufferList)
+        for index in source.indices {
+            memcpy(destination[index].mData!, source[index].mData!, Int(source[index].mDataByteSize))
+        }
+        queue.async {
+            guard self.failure == nil else { return }
+            do { try self.writer.append(copy) }
+            catch { self.recordFailure(error) }
+        }
+    }
+
+    #if DEBUG
+    /// `-LSDebugLiveFeed <audio file>`: QA records this file at real-time pace
+    /// instead of the microphone (no device switch, no microphone use).
+    static var debugFeedURL: URL? {
+        guard let path = UserDefaults.standard.string(forKey: "LSDebugLiveFeed"), !path.isEmpty else { return nil }
+        return URL(fileURLWithPath: path)
+    }
+    private var debugFile: AVAudioFile?
+    private var debugTimer: DispatchSourceTimer?
+    private var isDebugFeed: Bool { debugFile != nil }
+
+    private func startDebugFeed() {
+        guard let file = debugFile else { return }
+        let frames = AVAudioFrameCount(file.processingFormat.sampleRate / 10)
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "com.gary.LiteScribe.debug-feed"))
+        timer.schedule(deadline: .now(), repeating: .milliseconds(100), leeway: .milliseconds(5))
+        timer.setEventHandler { [weak self] in
+            guard let self, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: frames) else { return }
+            if (try? file.read(into: buffer, frameCount: frames)) == nil || buffer.frameLength == 0 {
+                // The file ended: silence from here on, as a quiet room would give.
+                buffer.frameLength = frames
+                for channel in 0..<Int(file.processingFormat.channelCount) {
+                    memset(buffer.floatChannelData![channel], 0, Int(frames) * MemoryLayout<Float>.size)
+                }
+            }
+            self.handle(buffer)
+        }
+        debugTimer = timer
+        timer.resume()
+    }
+
+    var debugFeedEnded: Bool {
+        guard let file = debugFile else { return false }
+        return file.framePosition >= file.length
+    }
+    #else
+    private var isDebugFeed: Bool { false }
+    private func startDebugFeed() {}
+    #endif
 
     private func recordFailure(_ error: Error) {
         guard failure == nil else { return }
@@ -249,7 +319,22 @@ final class PCMRecordingSession {
         onFailure(error)
     }
 
-    func start() throws { try engine.start() }
+    func start() throws {
+        if isDebugFeed { return startDebugFeed() }
+        try engine.start()
+    }
+
+    private func stopCapture() {
+        #if DEBUG
+        if isDebugFeed {
+            debugTimer?.cancel()
+            debugTimer = nil
+            return
+        }
+        #endif
+        engine.stop()
+        engine.inputNode.removeTap(onBus: 0)
+    }
 
     /// Counts the buffer and updates the levels; false while paused (dropped).
     private func accept(_ buffer: AVAudioPCMBuffer) -> Bool {
@@ -309,14 +394,12 @@ final class PCMRecordingSession {
     }
 
     func cancel() {
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        stopCapture()
         queue.sync {}
     }
 
     func finish() throws -> RecordedAudio {
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        stopCapture()
         return try queue.sync {
             do {
                 if let failure { throw failure }

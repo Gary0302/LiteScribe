@@ -204,6 +204,25 @@ class TranscriptionService: ObservableObject {
         }
     }
 
+    /// A live preview is about to load its streaming model: the Whisper model
+    /// goes now if nothing uses it (an 8 GB Mac should not hold both), and
+    /// this returns once it is freed.
+    func letGoOfModelForLivePreview() async {
+        idleUnload?.cancel()
+        // A load already under way finishes first, then goes with the rest
+        // (no new one starts: `loadEngine` waits while the preview holds its model).
+        for _ in 0..<4 where !backgroundOperations.isEmpty {
+            for operation in Array(backgroundOperations.values) {
+                await operation.value
+            }
+        }
+        idleUnload?.cancel()
+        unloadIfIdle()
+        for operation in Array(backgroundOperations.values) {
+            await operation.value
+        }
+    }
+
     private func unloadIfIdle() {
         guard !isShuttingDown, let engine = currentEngine else { return }
         guard transcriptionTask == nil, recordingPreparation == nil, engineLoadTask == nil else {
@@ -268,6 +287,19 @@ class TranscriptionService: ObservableObject {
     
     func loadEngine(selection: EngineSelection) {
         guard !isShuttingDown else { return }
+        // The live preview's streaming model is in memory, and the two are
+        // never loaded together (8 GB Macs). The choice is kept and loaded
+        // when the preview lets go (`ensureEngineLoaded` after the recording).
+        if LiveTranscriber.shared.holdsModel {
+            engineLoadTask?.cancel()
+            engineLoadTask = nil
+            engineLoadID = nil
+            isLoading = false
+            engineSelection = nil
+            deferredSelection = selection
+            if currentEngine != nil { unloadIfIdle() }
+            return
+        }
         guard selection != engineSelection || (!isLoading && currentEngine == nil) else { return }
         engineLoadTask?.cancel()
         engineSelection = selection

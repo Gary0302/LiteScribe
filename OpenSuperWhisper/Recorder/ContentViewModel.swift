@@ -268,6 +268,7 @@ class ContentViewModel: ObservableObject {
     func resetAfterRecordingFailure() {
         startWatchdog?.cancel()
         clearSlowStartHint()
+        if let id = recordingSessionID { LiveTranscriber.shared.discard(session: id) }
         RecordingSessionController.shared.finish(recordingSessionID)
         recordingSessionID = nil
         state = .idle
@@ -282,10 +283,15 @@ class ContentViewModel: ObservableObject {
     }
 
     func startRecording(origin: Origin = .mainWindow) {
-        guard microphoneService.getActiveMicrophone() != nil else { return }
+        #if DEBUG
+        let isDebugFeed = PCMRecordingSession.debugFeedURL != nil
+        #else
+        let isDebugFeed = false
+        #endif
+        guard isDebugFeed || microphoneService.getActiveMicrophone() != nil else { return }
         // Catch missing permission here: otherwise the engine starts on silence
         // and the start watchdog reports "macOS audio is not responding".
-        switch Self.microphoneAuthorization() {
+        switch isDebugFeed ? .authorized : Self.microphoneAuthorization() {
         case .authorized:
             break
         case .notDetermined:
@@ -308,7 +314,7 @@ class ContentViewModel: ObservableObject {
         recordingStartedAt = Date()
         meter.reset()
 
-        if microphoneService.isActiveMicrophoneRequiresConnection() {
+        if !isDebugFeed, microphoneService.isActiveMicrophoneRequiresConnection() {
             state = .connecting
             stopMeter()
             recordingDuration = 0
@@ -318,7 +324,7 @@ class ContentViewModel: ObservableObject {
             startMeter()
         }
 
-        recorder.startRecording(sessionID: id)
+        recorder.startRecording(sessionID: id, liveSink: LiveTranscriber.shared.begin(session: id))
         watchStart(of: id)
         hintIfSlowToStart(id)
         // Hold-to-record notes are short: have the speech model ready when the
@@ -406,8 +412,17 @@ class ContentViewModel: ObservableObject {
 
     private func saveRecording() {
         // The speech model is let go while idle: start loading it now, while
-        // the recording is being stopped and saved.
-        transcriptionService.ensureEngineLoaded()
+        // the recording is being stopped and saved. With a live preview its
+        // streaming model goes first (never two models in memory).
+        if let id = recordingSessionID, LiveTranscriber.shared.sessionID == id, LiveTranscriber.shared.isActive {
+            LiveTranscriber.shared.end(session: id)
+            Task { [transcriptionService] in
+                await LiveTranscriber.shared.waitUntilModelFree()
+                transcriptionService.ensureEngineLoaded()
+            }
+        } else {
+            transcriptionService.ensureEngineLoaded()
+        }
         state = .decoding
         isPaused = false
         clearSlowStartHint()

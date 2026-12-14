@@ -204,6 +204,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableOb
 
         #if DEBUG
         PerfProbe.runIfRequested()
+        MainActor.assumeIsolated { LiveDebug.runIfRequested() }
         #endif
     }
 
