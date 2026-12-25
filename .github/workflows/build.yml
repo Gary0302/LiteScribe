@@ -23,15 +23,86 @@ jobs:
         uses: actions/checkout@v6
         with:
           submodules: recursive
-      - name: Install dependencies
-        run: brew install cmake libomp rust
-      - name: Set up Ruby (for xcpretty)
-        uses: ruby/setup-ruby@v1
+      # The runner image already has cmake and rustup, and rust-toolchain.toml picks
+      # the Rust version. `brew install rust` added LLVM (1.9 GB) that nothing used.
+      - name: Install libomp
+        run: brew install libomp
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+      # Every key names exactly what its cache was built from, so a changed source,
+      # Xcode or cmake version misses and builds from scratch.
+      - name: Work out cache keys
+        id: keys
+        run: |
+          xcode=$(xcodebuild -version | tr -dc 'A-Za-z0-9.')
+          cmake=$(cmake --version | head -1 | tr -dc '0-9.')
+          {
+            echo "xcode=$xcode"
+            echo "whisper=$xcode-cmake$cmake-$(git rev-parse HEAD:libwhisper)"
+            echo "autocorrect=$(git rev-parse HEAD:libautocorrect)-$(git rev-parse HEAD:asian-autocorrect)-${{ hashFiles('rust-toolchain.toml') }}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Cache the autocorrect library
+        id: autocorrect
+        uses: actions/cache@v6
         with:
-          ruby-version: '3.4'
-      - name: Install xcpretty
-        run: gem install xcpretty
-      - name: Make run.sh executable
-        run: chmod +x ./run.sh
+          path: build/libautocorrect_swift.dylib
+          key: autocorrect-${{ steps.keys.outputs.autocorrect }}
+
+      - name: Cache Swift packages
+        uses: actions/cache@v6
+        with:
+          path: SourcePackages
+          key: swift-packages-${{ steps.keys.outputs.xcode }}-${{ hashFiles('OpenSuperWhisper.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+
+      # Generating whisper.cpp's Xcode project takes a minute of compiler probes.
+      # It is saved before the build, so it never contains build products.
+      - name: Restore the whisper.cpp Xcode project
+        id: whisper
+        uses: actions/cache/restore@v6
+        with:
+          path: libwhisper/build
+          key: whisper-project-${{ steps.keys.outputs.whisper }}
+      - name: Generate the whisper.cpp Xcode project
+        if: steps.whisper.outputs.cache-hit != 'true'
+        run: cmake -G Xcode -B libwhisper/build -S libwhisper
+      - name: Save the whisper.cpp Xcode project
+        if: steps.whisper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: libwhisper/build
+          key: ${{ steps.whisper.outputs.cache-primary-key }}
+
+      # Xcode's own compilation cache. It looks results up by the content of the
+      # inputs, not by file dates, so a fresh checkout still hits.
+      - name: Restore the Xcode compilation cache
+        uses: actions/cache/restore@v6
+        with:
+          path: build/CompilationCache.noindex
+          key: xcode-compile-${{ steps.keys.outputs.xcode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: xcode-compile-${{ steps.keys.outputs.xcode }}-
+
       - name: Build with run.sh
-        run: ./run.sh build 
+        run: |
+          cat > "$RUNNER_TEMP/ci.xcconfig" <<'EOF'
+          COMPILATION_CACHE_ENABLE_CACHING = YES
+          COMPILER_INDEX_STORE_ENABLE = NO
+          EOF
+          XCODE_XCCONFIG_FILE="$RUNNER_TEMP/ci.xcconfig" ./run.sh build
+        env:
+          REUSE_AUTOCORRECT_DYLIB: ${{ steps.autocorrect.outputs.cache-hit == 'true' && '1' || '' }}
+
+      # Pull requests only read this cache; a copy of their own would push the
+      # shared one out of the 10 GB limit.
+      - name: Save the Xcode compilation cache
+        if: github.event_name == 'push'
+        uses: actions/cache/save@v6
+        with:
+          path: build/CompilationCache.noindex
+          key: xcode-compile-${{ steps.keys.outputs.xcode }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Cache sizes
+        if: always()
+        run: du -sh build/* libwhisper/build SourcePackages 2>/dev/null || true
