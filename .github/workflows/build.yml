@@ -1,8 +1,19 @@
 name: Build Check
 
+# Each commit is built once. A bare `push:` also fires for tags and for branches
+# that already have a pull request, so a dependabot branch was built twice (push
+# and pull_request) and a release three times (main, *-work and the v* tag).
 on:
   push:
+    branches: [main, "*-work"]
   pull_request:
+  workflow_dispatch:
+
+# A newer push to a pull request replaces its running build. Builds of main and
+# *-work always finish.
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
