@@ -13,19 +13,25 @@ if [[ $? -ne 0 ]]; then
     exit 1
 fi
 
-echo "Building autocorrect-swift..."
 mkdir -p build
-CARGO_PROFILE_RELEASE_LTO=true \
-CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
-CARGO_PROFILE_RELEASE_STRIP=symbols \
-CARGO_PROFILE_RELEASE_PANIC=abort \
-cargo build -p autocorrect-swift --release --target aarch64-apple-darwin --manifest-path=libautocorrect/Cargo.toml
-cp ./libautocorrect/target/aarch64-apple-darwin/release/libautocorrect_swift.dylib ./build/libautocorrect_swift.dylib
-install_name_tool -id "@rpath/libautocorrect_swift.dylib" ./build/libautocorrect_swift.dylib
-codesign --force --sign - ./build/libautocorrect_swift.dylib
-if [[ $? -ne 0 ]]; then
-    echo "Cargo build failed!"
-    exit 1
+# CI restores this library from a cache keyed on its exact sources and sets the
+# variable. Everywhere else it is always built.
+if [[ -n "$REUSE_AUTOCORRECT_DYLIB" && -f ./build/libautocorrect_swift.dylib ]]; then
+    echo "Reusing the cached autocorrect-swift library"
+else
+    echo "Building autocorrect-swift..."
+    CARGO_PROFILE_RELEASE_LTO=true \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+    CARGO_PROFILE_RELEASE_STRIP=symbols \
+    CARGO_PROFILE_RELEASE_PANIC=abort \
+    cargo build -p autocorrect-swift --release --target aarch64-apple-darwin --manifest-path=libautocorrect/Cargo.toml
+    cp ./libautocorrect/target/aarch64-apple-darwin/release/libautocorrect_swift.dylib ./build/libautocorrect_swift.dylib
+    install_name_tool -id "@rpath/libautocorrect_swift.dylib" ./build/libautocorrect_swift.dylib
+    codesign --force --sign - ./build/libautocorrect_swift.dylib
+    if [[ $? -ne 0 ]]; then
+        echo "Cargo build failed!"
+        exit 1
+    fi
 fi
 
 echo "Copying libomp.dylib..."
